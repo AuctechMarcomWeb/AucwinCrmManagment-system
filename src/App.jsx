@@ -6,6 +6,8 @@ import { Toaster } from 'react-hot-toast'
 import { AppProvider } from './Context/AppContext'
 import { RolesProvider } from './Context/AuthContext'
 import ScrollToTop from './components/ScrollToTop'
+import './scss/style.scss'
+import './App.css'
 
 const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
 const Login        = React.lazy(() => import('./views/pages/login/Login'))
