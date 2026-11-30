@@ -1,69 +1,57 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "react-hot-toast";
+import React, { Suspense } from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { CSpinner } from '@coreui/react'
+import { ConfigProvider } from 'antd'
+import { Toaster } from 'react-hot-toast'
+import { AppProvider } from './Context/AppContext'
+import { RolesProvider } from './Context/AuthContext'
+import ScrollToTop from './components/ScrollToTop'
 
-import { AuthProvider }  from "@/Context/AuthContext";
-import { ThemeProvider } from "@/Context/ThemeContext";
-import AppLayout         from "@/layout/AppLayout";
-import { ProtectedRoute } from "@/components/ProtectedRoute";
+const DefaultLayout = React.lazy(() => import('./layout/DefaultLayout'))
+const Login        = React.lazy(() => import('./views/pages/login/Login'))
+const Page404      = React.lazy(() => import('./views/pages/page404/Page404'))
+const Page500      = React.lazy(() => import('./views/pages/page500/Page500'))
 
-// Pages
-import Login         from "@/pages/Login";
-import Dashboard     from "@/pages/Dashboard";
-import Tenants       from "@/pages/Tenants";
-import TenantDetail  from "@/pages/TenantDetail";
-import Users         from "@/pages/Users";
-import Plans         from "@/pages/Plans";
-import Subscriptions from "@/pages/Subscriptions";
-import Invoices      from "@/pages/Invoices";
-import Modules       from "@/pages/Modules";
-import Announcements from "@/pages/Announcements";
-import Support       from "@/pages/Support";
-import AuditLog      from "@/pages/AuditLog";
-import Notifications from "@/pages/Notifications";
-import Settings      from "@/pages/Settings";
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: { staleTime: 15_000, retry: 1, refetchOnWindowFocus: true },
+const antTheme = {
+  token: {
+    colorPrimary: '#0c3b73',
+    colorPrimaryHover: '#0a2f5c',
+    colorPrimaryActive: '#08254a',
+    colorLink: '#0c3b73',
+    fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    fontSize: 13,
+    borderRadius: 6,
   },
-});
-
-export default function App() {
-  return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <ThemeProvider>
-          <BrowserRouter>
-            <Routes>
-              {/* Public */}
-              <Route path="/login" element={<Login />} />
-
-              {/* Protected — all inside the shell layout */}
-              <Route element={<ProtectedRoute />}>
-                <Route element={<AppLayout />}>
-                  <Route index            element={<Dashboard />} />
-                  <Route path="tenants"   element={<Tenants />} />
-                  <Route path="tenants/:id" element={<TenantDetail />} />
-                  <Route path="users"     element={<Users />} />
-                  <Route path="plans"     element={<Plans />} />
-                  <Route path="subscriptions" element={<Subscriptions />} />
-                  <Route path="invoices"  element={<Invoices />} />
-                  <Route path="modules"   element={<Modules />} />
-                  <Route path="announcements" element={<Announcements />} />
-                  <Route path="support"   element={<Support />} />
-                  <Route path="audit"     element={<AuditLog />} />
-                  <Route path="notifications" element={<Notifications />} />
-                  <Route path="settings"  element={<Settings />} />
-                  {/* Catch-all */}
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Route>
-              </Route>
-            </Routes>
-          </BrowserRouter>
-          <Toaster position="bottom-right" toastOptions={{ style: { fontSize: 14 } }} />
-        </ThemeProvider>
-      </AuthProvider>
-    </QueryClientProvider>
-  );
+  components: {
+    Button:     { colorPrimary: '#0c3b73', colorPrimaryHover: '#0a2f5c', primaryColor: '#ffffff' },
+    Table:      { headerBg: '#e5e7eb', headerColor: '#374151', rowHoverBg: '#f9fafb', fontSize: 13 },
+    Select:     { colorPrimary: '#0c3b73' },
+    Pagination: { colorPrimary: '#0c3b73' },
+    Switch:     { colorPrimary: '#0c3b73' },
+    Input:      { colorPrimary: '#0c3b73', activeBorderColor: '#0c3b73' },
+    Tabs:       { inkBarColor: '#0c3b73', itemActiveColor: '#0c3b73', itemSelectedColor: '#0c3b73' },
+  },
 }
+
+const App = () => (
+  <ConfigProvider theme={antTheme}>
+    <AppProvider>
+      <RolesProvider>
+        <Toaster />
+        <BrowserRouter>
+          <ScrollToTop />
+          <Suspense fallback={<div className="pt-3 text-center"><CSpinner color="primary" variant="grow" /></div>}>
+            <Routes>
+              <Route path="/login" element={<Login />} />
+              <Route path="/404"   element={<Page404 />} />
+              <Route path="/500"   element={<Page500 />} />
+              <Route path="*"      element={<DefaultLayout />} />
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+      </RolesProvider>
+    </AppProvider>
+  </ConfigProvider>
+)
+
+export default App

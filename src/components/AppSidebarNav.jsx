@@ -1,61 +1,69 @@
-import { NavLink, useLocation } from "react-router-dom";
-import clsx from "clsx";
+import React from 'react'
+import { NavLink } from 'react-router-dom'
+import PropTypes from 'prop-types'
+import SimpleBar from 'simplebar-react'
+import 'simplebar-react/dist/simplebar.min.css'
+import { CBadge, CNavLink, CSidebarNav } from '@coreui/react'
 
-/**
- * Single nav item with active indicator, icon badge and optional count badge.
- */
-export function AppSidebarNav({ m, count, onClick }) {
-  const loc   = useLocation();
-  const [path, query] = m.to.split("?");
-  const queryActive   = query
-    ? loc.pathname === path && loc.search.includes(query)
-    : true;
+export const AppSidebarNav = ({ items }) => {
+  const navLink = (name, icon, badge, indent = false) => (
+    <>
+      {icon
+        ? icon
+        : indent && (
+            <span className="nav-icon">
+              <span className="nav-icon-bullet" />
+            </span>
+          )}
+      {name && name}
+      {badge && (
+        <CBadge color={badge.color} className="ms-auto" size="sm">
+          {badge.text}
+        </CBadge>
+      )}
+    </>
+  )
+
+  const navItem = (item, index, indent = false) => {
+    const { component, name, badge, icon, ...rest } = item
+    const Component = component
+    return (
+      <Component as="div" key={index}>
+        {rest.to || rest.href ? (
+          <CNavLink
+            {...(rest.to && { as: NavLink })}
+            {...(rest.href && { target: '_blank', rel: 'noopener noreferrer' })}
+            {...rest}
+          >
+            {navLink(name, icon, badge, indent)}
+          </CNavLink>
+        ) : (
+          navLink(name, icon, badge, indent)
+        )}
+      </Component>
+    )
+  }
+
+  const navGroup = (item, index) => {
+    const { component, name, icon, items, to, ...rest } = item
+    const Component = component
+    return (
+      <Component compact as="div" key={index} toggler={navLink(name, icon)} {...rest}>
+        {item.items?.map((item, index) =>
+          item.items ? navGroup(item, index) : navItem(item, index, true),
+        )}
+      </Component>
+    )
+  }
 
   return (
-    <NavLink
-      to={m.to}
-      onClick={onClick}
-      end={m.to === "/"}
-      className={({ isActive }) =>
-        clsx(
-          "group relative flex min-h-[38px] max-h-[50px] flex-1 items-center gap-3 rounded-xl px-2.5 py-1 text-[14px] font-semibold transition-colors",
-          isActive && queryActive
-            ? "bg-white/[.13] text-white"
-            : "text-white/85 hover:bg-white/[.07] hover:text-white",
-        )
-      }
-    >
-      {({ isActive }) => {
-        const on = isActive && queryActive;
-        return (
-          <>
-            {on && (
-              <span className="absolute -left-4 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-teal-400" />
-            )}
-            <span
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors"
-              style={
-                on
-                  ? { background: "#12ACA2", color: "#fff" }
-                  : { background: m.bg ?? "#EEF2F6", color: m.color ?? "#0F2F58" }
-              }
-            >
-              <m.icon size={16} strokeWidth={2.3} />
-            </span>
-            <span className="flex-1 truncate">{m.label}</span>
-            {!!count && (
-              <span
-                className={clsx(
-                  "min-w-[22px] rounded-full px-1.5 py-0.5 text-center text-[11px] font-bold num",
-                  on ? "bg-teal-500 text-white" : "bg-white/15 text-white",
-                )}
-              >
-                {count > 99 ? "99+" : count}
-              </span>
-            )}
-          </>
-        );
-      }}
-    </NavLink>
-  );
+    <CSidebarNav as={SimpleBar}>
+      {items &&
+        items.map((item, index) => (item.items ? navGroup(item, index) : navItem(item, index)))}
+    </CSidebarNav>
+  )
+}
+
+AppSidebarNav.propTypes = {
+  items: PropTypes.arrayOf(PropTypes.any).isRequired,
 }

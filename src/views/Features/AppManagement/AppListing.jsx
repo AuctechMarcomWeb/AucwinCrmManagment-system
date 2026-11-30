@@ -1,0 +1,240 @@
+import React, { useState, useEffect } from 'react'
+import { Layers, Plus, Eye, Edit, Trash2, Clock, LogIn, Building2 } from 'lucide-react'
+import { Tag, Switch, Tooltip } from 'antd'
+import toast from 'react-hot-toast'
+import { deleteRequest, getRequest, patchRequest } from '../../../Helpers'
+import AppFilters from './AppFilters'
+import DeleteModal from '../../../components/DeleteModal/DeleteModal'
+import AppTable, { Td } from '../../../components/AppTable'
+import { useNavigate } from 'react-router-dom'
+import AppRegisterModal from './AppRegisterModal'
+
+const SOFTWARE_COLOR = { crm: 'blue', hr: 'green' }
+const SOFTWARE_LABEL = { crm: 'CRM', hr: 'HR' }
+
+const AppListing = () => {
+  const navigate = useNavigate()
+
+  const [data, setData] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [page, setPage] = useState(1)
+  const [limit, setLimit] = useState(10)
+  const [total, setTotal] = useState(0)
+
+  const [appliedFilters, setAppliedFilters] = useState({ search: '', isActive: null, software: null })
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [selectedItem, setSelectedItem] = useState(null)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [deleteLoading, setDeleteLoading] = useState(false)
+
+  /* ── Fetch companies / workspaces ── */
+  const fetchApps = () => {
+    setLoading(true)
+    const params = { page, limit, isPagination: true }
+    if (appliedFilters.search)            params.search   = appliedFilters.search
+    if (appliedFilters.isActive !== null) params.isActive = appliedFilters.isActive
+    if (appliedFilters.software)          params.software = appliedFilters.software
+
+    getRequest(`platform/companies?${new URLSearchParams(params).toString()}`)
+      .then((res) => {
+        const payload = res?.data?.data
+        const list    = Array.isArray(payload) ? payload : (payload?.companies || payload?.list || [])
+        setData(list)
+        setTotal(payload?.total || payload?.pagination?.totalRows || list.length || 0)
+      })
+      .catch(() => toast.error('Failed to load workspaces'))
+      .finally(() => setLoading(false))
+  }
+
+  useEffect(() => { fetchApps() }, [appliedFilters, page, limit])
+
+  /* ── Delete ── */
+  const confirmDelete = async () => {
+    if (!selectedItem) return
+    setDeleteLoading(true)
+    try {
+      await deleteRequest(`platform/companies/${selectedItem._id || selectedItem.id}`)
+      toast.success('Workspace deleted')
+      setShowDeleteModal(false)
+      setSelectedItem(null)
+      fetchApps()
+    } catch {
+      toast.error('Delete failed')
+    } finally {
+      setDeleteLoading(false)
+    }
+  }
+
+  /* ── Status toggle ── */
+  const handleStatusChange = async (checked, record) => {
+    try {
+      await patchRequest({ url: `platform/companies/toggle-status/${record._id || record.id}` })
+      toast.success('Status updated')
+      fetchApps()
+    } catch {
+      toast.error('Failed to update status')
+    }
+  }
+
+  /* ── Columns ── */
+  const COLUMNS = [
+    { key: 'sr',        label: 'Sr.',       align: 'center', width: 60,  sticky: 'left'  },
+    { key: 'name',      label: 'Company',   align: 'left',   width: 220 },
+    { key: 'subdomain', label: 'Subdomain', align: 'center', width: 190 },
+    { key: 'software',  label: 'Software',  align: 'center', width: 120 },
+    { key: 'status',    label: 'Status',    align: 'center', width: 120 },
+    { key: 'created',   label: 'Created',   align: 'center', width: 130 },
+    { key: 'actions',   label: 'Actions',   align: 'center', width: 160, sticky: 'right' },
+  ]
+
+  return (
+    <div className="min-h-screen">
+      {/* ── Header ── */}
+      <div className="bg-white p-4 rounded-lg border border-gray-200 mb-4 flex justify-between items-center flex-wrap gap-3">
+        <div>
+          <h1 className="text-lg font-semibold flex items-center gap-2 text-gray-800">
+            <Layers size={20} className="text-[#e24028]" />
+            App Management
+          </h1>
+          <p className="text-sm text-gray-500">Manage CRM · HR workspaces</p>
+        </div>
+        <button
+          onClick={() => { setSelectedItem(null); setIsModalOpen(true) }}
+          className="bg-[#0c3b73] hover:bg-[#0a2f5c] text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm transition"
+        >
+          <Plus size={16} /> Register Company
+        </button>
+      </div>
+
+      {/* ── Filters ── */}
+      <AppFilters
+        appliedFilters={appliedFilters}
+        onApply={(f) => { setAppliedFilters(f); setPage(1) }}
+        onClear={() => { setAppliedFilters({ search: '', isActive: null, software: null }); setPage(1) }}
+      />
+
+      {/* ── Table ── */}
+      <AppTable
+        columns={COLUMNS}
+        data={data}
+        loading={loading}
+        emptyText="No workspaces found"
+        page={page}
+        limit={limit}
+        total={total}
+        onPageChange={(p) => setPage(p)}
+        onPageSizeChange={(size) => { setLimit(size); setPage(1) }}
+        rowKey={(row) => row._id || row.id}
+        onRowClick={(row) => navigate(`/app-management/details/${row._id || row.id}`)}
+      >
+        {(row, index) => (
+          <>
+            {/* Sr */}
+            <Td align="center" sticky="left">{(page - 1) * limit + index + 1}</Td>
+
+            {/* Company */}
+            <Td>
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center overflow-hidden border border-gray-200 flex-shrink-0">
+                  {row.logo
+                    ? <img src={row.logo} alt="" className="w-full h-full object-contain p-0.5" />
+                    : <Building2 size={16} className="text-gray-400" />}
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-800 leading-tight">{row.name}</p>
+                  {row.email && <p className="text-xs text-gray-400 truncate max-w-[180px]">{row.email}</p>}
+                </div>
+              </div>
+            </Td>
+
+            {/* Subdomain */}
+            <Td align="center">
+              {row.subdomain
+                ? <span className="font-mono text-xs text-gray-600 bg-gray-50 px-2 py-1 rounded border border-gray-200">{row.subdomain}</span>
+                : <span className="text-gray-400 text-xs">—</span>}
+            </Td>
+
+            {/* Software */}
+            <Td align="center">
+              <Tag color={SOFTWARE_COLOR[row.software || 'crm'] || 'default'} className="text-xs capitalize">
+                {SOFTWARE_LABEL[row.software || 'crm'] || row.software || '—'}
+              </Tag>
+            </Td>
+
+            {/* Status */}
+            <Td align="center" onClick={(e) => e.stopPropagation()}>
+              <Switch
+                checked={row.is_active !== false && row.isActive !== false}
+                checkedChildren="Active"
+                unCheckedChildren="Inactive"
+                onChange={(checked) => handleStatusChange(checked, row)}
+              />
+            </Td>
+
+            {/* Created */}
+            <Td align="center">
+              {(row.created_at || row.createdAt)
+                ? <span className="text-xs text-gray-500">
+                    {new Date(row.created_at || row.createdAt).toLocaleDateString('en-IN', {
+                      day: '2-digit', month: 'short', year: 'numeric',
+                    })}
+                  </span>
+                : <span className="text-gray-400 text-xs">—</span>}
+            </Td>
+
+            {/* Actions */}
+            <Td align="center" sticky="right" onClick={(e) => e.stopPropagation()}>
+              <div className="flex justify-center gap-1.5">
+                <Tooltip title="View Details">
+                  <button
+                    className="w-8 h-8 flex items-center justify-center rounded-full text-green-600 hover:text-white hover:bg-green-600 transition-all"
+                    onClick={() => navigate(`/app-management/details/${row._id || row.id}`)}
+                  >
+                    <Eye className="w-4 h-4" />
+                  </button>
+                </Tooltip>
+                <Tooltip title="Edit">
+                  <button
+                    className="w-8 h-8 flex items-center justify-center rounded-full text-blue-600 hover:text-white hover:bg-blue-600 transition-all"
+                    onClick={() => { setSelectedItem(row); setIsModalOpen(true) }}
+                  >
+                    <Edit className="w-4 h-4" />
+                  </button>
+                </Tooltip>
+                <Tooltip title="Delete">
+                  <button
+                    className="w-8 h-8 flex items-center justify-center rounded-full text-red-600 hover:text-white hover:bg-red-600 transition-all"
+                    onClick={() => { setSelectedItem(row); setShowDeleteModal(true) }}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </Tooltip>
+              </div>
+            </Td>
+          </>
+        )}
+      </AppTable>
+
+      {/* ── Modals ── */}
+      <DeleteModal
+        open={showDeleteModal}
+        itemName={selectedItem?.name}
+        loading={deleteLoading}
+        onConfirm={confirmDelete}
+        onCancel={() => { setShowDeleteModal(false); setSelectedItem(null) }}
+      />
+
+      {isModalOpen && (
+        <AppRegisterModal
+          key={selectedItem?._id || selectedItem?.id || 'new'}
+          open={isModalOpen}
+          editData={selectedItem}
+          onClose={() => setIsModalOpen(false)}
+          refresh={() => { setPage(1); fetchApps() }}
+        />
+      )}
+    </div>
+  )
+}
+
+export default AppListing

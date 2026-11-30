@@ -1,12 +1,31 @@
-import { Outlet } from "react-router-dom";
+import React, { Suspense } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { CContainer, CSpinner } from '@coreui/react'
+import routes from '../routes'
+import ProtectedRoute from './ProtectedRoute'
 
-/**
- * AppContent — the scrollable main area that hosts all page routes.
- */
-export function AppContent() {
-  return (
-    <main className="w-full min-w-0 flex-1 p-4 sm:p-5 lg:px-7 lg:py-6">
-      <Outlet />
-    </main>
-  );
-}
+const AppContent = () => (
+  <div style={{ backgroundColor: '#F7F7F7' }} className="p-4">
+    <Suspense fallback={<CSpinner color="primary" />}>
+      <Routes>
+        {routes.map((route, idx) =>
+          route.element ? (
+            <Route
+              key={idx}
+              path={route.path}
+              name={route.name}
+              element={
+                <ProtectedRoute>
+                  <route.element />
+                </ProtectedRoute>
+              }
+            />
+          ) : null,
+        )}
+        <Route path="/" element={<Navigate to="dashboard" replace />} />
+      </Routes>
+    </Suspense>
+  </div>
+)
+
+export default React.memo(AppContent)
