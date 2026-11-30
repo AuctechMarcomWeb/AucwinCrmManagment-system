@@ -150,6 +150,7 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
         const payload = {}
         if (form.company_name.trim()) payload.name      = form.company_name.trim()
         if (typeof form.isActive === 'boolean') payload.is_active = form.isActive
+        if (form.logo) payload.logo = form.logo
         await patchRequest({ url: `platform/companies/${editData._id || editData.id}`, cred: payload })
         toast.success('Company updated successfully')
       } else {
@@ -162,6 +163,7 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
           password:     form.password,
         }
         if (form.full_name.trim())  payload.full_name = form.full_name.trim()
+        if (form.logo)              payload.logo      = form.logo
         if (form.useCustomDb && form.db_uri.trim()) payload.db_uri = form.db_uri.trim()
         await postRequest({ url: 'platform/companies', cred: payload })
         toast.success('Company registered successfully!')

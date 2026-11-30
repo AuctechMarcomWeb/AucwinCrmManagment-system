@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react'
 import { Building2, Plus, Eye, Edit, Trash2, LogIn } from 'lucide-react'
 import { Tag, Switch, Tooltip } from 'antd'
 import toast from 'react-hot-toast'
-import { deleteRequest, getRequest, patchRequest } from '../../../Helpers'
+import { deleteRequest, getRequest, patchRequest, postRequest } from '../../../Helpers'
 import CrmFilters from './CrmFilters'
 import CrmRegisterModal from './CrmRegisterModal'
 import DeleteModal from '../../../components/DeleteModal/DeleteModal'
@@ -13,6 +13,9 @@ import { useNavigate } from 'react-router-dom'
 
 const SOFTWARE_COLOR = { crm: 'blue', hr: 'green', school: 'orange' }
 const SOFTWARE_LABEL = { crm: 'CRM', hr: 'HR', school: 'School' }
+
+/* CRM app URL — dev: 5173, prod: set VITE_CRM_APP_URL in .env */
+const CRM_APP_URL = (import.meta.env.VITE_CRM_APP_URL || 'http://localhost:5173').replace(/\/$/, '')
 
 const CrmListing = () => {
   const navigate = useNavigate()
@@ -28,6 +31,7 @@ const CrmListing = () => {
   const [selectedItem, setSelectedItem]     = useState(null)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [deleteLoading, setDeleteLoading]   = useState(false)
+  const [quickLoginId, setQuickLoginId]     = useState(null)   // company being logged into
 
   /* ── Fetch ── */
   const fetchCompanies = () => {
@@ -78,6 +82,25 @@ const CrmListing = () => {
     }
   }
 
+  /* ── Direct Login ── */
+  const handleDirectLogin = async (e, row) => {
+    e.stopPropagation()
+    const companyId = row._id || row.id
+    setQuickLoginId(companyId)
+    try {
+      const res = await postRequest({ url: `platform/companies/${companyId}/quick-login`, cred: {} })
+      const { token, workspace } = res?.data?.data || {}
+      if (!token) throw new Error('No token returned')
+      const url = `${CRM_APP_URL}/auto-login?token=${encodeURIComponent(token)}&workspace=${encodeURIComponent(workspace || row.subdomain || '')}`
+      toast.success(`Opening ${row.name} CRM…`)
+      window.open(url, '_blank', 'noopener,noreferrer')
+    } catch (err) {
+      toast.error(err?.response?.data?.message || err?.message || 'Direct login failed')
+    } finally {
+      setQuickLoginId(null)
+    }
+  }
+
   /* ── Columns ── */
   const COLUMNS = [
     { key: 'sr',         label: 'Sr.',        align: 'center', width: 60,  sticky: 'left'  },
@@ -86,7 +109,7 @@ const CrmListing = () => {
     { key: 'software',   label: 'Software',   align: 'center', width: 120 },
     { key: 'status',     label: 'Status',     align: 'center', width: 120 },
     { key: 'registered', label: 'Registered', align: 'center', width: 130 },
-    { key: 'actions',    label: 'Actions',    align: 'center', width: 160, sticky: 'right' },
+    { key: 'actions',    label: 'Actions',    align: 'center', width: 190, sticky: 'right' },
   ]
 
   return (
@@ -192,6 +215,17 @@ const CrmListing = () => {
                     onClick={() => navigate(`/app-management/details/${row._id || row.id}`)}
                   >
                     <Eye className="w-4 h-4" />
+                  </button>
+                </Tooltip>
+                <Tooltip title="Direct Login to CRM">
+                  <button
+                    className="w-8 h-8 flex items-center justify-center rounded-full text-indigo-600 hover:text-white hover:bg-indigo-600 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                    onClick={(e) => handleDirectLogin(e, row)}
+                    disabled={quickLoginId === (row._id || row.id) || row.is_active === false}
+                  >
+                    {quickLoginId === (row._id || row.id)
+                      ? <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg>
+                      : <LogIn className="w-4 h-4" />}
                   </button>
                 </Tooltip>
                 <Tooltip title="Edit">
