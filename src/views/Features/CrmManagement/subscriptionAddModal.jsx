@@ -560,8 +560,11 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null,
     setLS(true)
     getRequest('platform/companies?isPagination=false')
       .then(r => {
-        const d = r?.data?.data
-        setSchools(d?.list || d?.companies || d?.tenants || (Array.isArray(d) ? d : []))
+        const payload = r?.data?.data ?? r?.data
+        const list = Array.isArray(payload)
+          ? payload
+          : (payload?.list || payload?.companies || payload?.tenants || [])
+        setSchools(list)
       })
       .catch(() => toast.error('Failed to load companies'))
       .finally(() => setLS(false))
