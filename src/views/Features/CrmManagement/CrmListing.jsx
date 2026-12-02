@@ -8,7 +8,7 @@ import { deleteRequest, getRequest, patchRequest, postRequest } from '../../../H
 import CrmFilters from './CrmFilters'
 import CrmRegisterModal from './CrmRegisterModal'
 import QuickLoginModal from './QuickLoginModal'
-import SubscriptionModal from '../SchoolManagement/subscriptionAddModal'
+import SubscriptionModal from './subscriptionAddModal'
 import DeleteModal from '../../../components/DeleteModal/DeleteModal'
 import AppTable, { Td } from '../../../components/AppTable'
 import { useNavigate } from 'react-router-dom'

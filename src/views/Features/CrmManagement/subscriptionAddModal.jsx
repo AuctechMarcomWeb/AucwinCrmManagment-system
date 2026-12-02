@@ -116,7 +116,7 @@ const SchoolSelect = ({ value, onChange, options, loading, error }) => {
               flexShrink:0 }}>{sel.sub}</span>
           </div>
         ) : (
-          <span style={{ color: C.textMuted }}>{loading ? 'Loading…' : 'Select a school'}</span>
+          <span style={{ color: C.textMuted }}>{loading ? 'Loading…' : 'Select a company'}</span>
         )}
         {loading
           ? <Loader2 size={13} color={C.textMuted} style={{ animation:'spin 1s linear infinite', marginLeft:6 }} />
@@ -132,7 +132,7 @@ const SchoolSelect = ({ value, onChange, options, loading, error }) => {
             <div style={{ padding:8, borderBottom:`1px solid ${C.border}` }}>
               <input autoFocus type="text" value={q}
                 onChange={e => setQ(e.target.value)}
-                placeholder="Search school name…"
+                placeholder="Search company name…"
                 style={{ width:'100%', height:32, padding:'0 10px', fontSize:12,
                   border:`1.5px solid ${C.border}`, borderRadius:6,
                   background: C.bgSoft, color: C.textDark, outline:'none',
@@ -388,7 +388,7 @@ const SummaryPanel = ({ school, plan, tab, studentCount, billingMonth, paidStatu
         <Shield size={22} color={C.borderHover} />
       </div>
       <p style={{ fontSize:13, fontWeight:600, color: C.textSoft, margin:0 }}>Summary will appear here</p>
-      <p style={{ fontSize:11, color: C.textMuted, margin:0 }}>Select a school and plan to continue</p>
+      <p style={{ fontSize:11, color: C.textMuted, margin:0 }}>Select a company and plan to continue</p>
     </div>
   )
 
@@ -437,12 +437,12 @@ const SummaryPanel = ({ school, plan, tab, studentCount, billingMonth, paidStatu
               display: school.logo ? 'none' : 'flex',
               width:'100%', height:'100%', alignItems:'center', justifyContent:'center'
             }}>
-              {school.schoolName?.slice(0,2).toUpperCase()}
+              {(school.name || school.schoolName)?.slice(0,2).toUpperCase()}
             </span>
           </div>
           <div style={{ minWidth:0 }}>
             <p style={{ margin:0, fontSize:13, fontWeight:700, color: C.textDark,
-              overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{school.schoolName}</p>
+              overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{school.name || school.schoolName}</p>
             <p style={{ margin:0, fontSize:10, color: C.textMuted }}>{school.subdomain}.app</p>
           </div>
         </div>
@@ -543,8 +543,11 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
     setQty(1); setPaid('PENDING'); setDue(''); setMonth(''); setRef(''); setErrors({})
     setLS(true)
     getRequest('platform/companies?isPagination=false')
-      .then(r => setSchools(r?.data?.data?.tenants || []))
-      .catch(() => toast.error('Failed to load schools'))
+      .then(r => {
+        const d = r?.data?.data
+        setSchools(d?.list || d?.companies || d?.tenants || (Array.isArray(d) ? d : []))
+      })
+      .catch(() => toast.error('Failed to load companies'))
       .finally(() => setLS(false))
     setLP(true)
     getRequest('subscriptionPlan')
@@ -555,7 +558,7 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
 
   const validate = () => {
     const e = {}
-    if (!selSchool) e.school = 'Select a school'
+    if (!selSchool) e.school = 'Select a company'
     if (!selPlan)   e.plan   = 'Select a plan'
     if (activeTab === 'Plan') {
       if (!count || Number(count) < 1) e.studentCount = 'Enter user count'
@@ -586,7 +589,7 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
     } finally { setSub(false) }
   }
 
-  const schoolOpts   = schools.map(s => ({ value: s._id, label: s.schoolName, sub: s.subdomain + '.app', ...s }))
+  const schoolOpts   = schools.map(s => ({ value: s._id, label: s.name || s.schoolName, sub: s.subdomain + '.app', ...s }))
   const planData     = plans.find(p => String(p._id) === String(selPlan))
   const schoolData   = schools.find(s => String(s._id) === String(selSchool))
   const filteredPlans = plans.filter(p => p.planType === activeTab)
@@ -611,7 +614,7 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
           <div>
             <p style={{ margin:0, fontSize:15, fontWeight:700, color: C.textDark, fontFamily: FONT }}>Assign Subscription</p>
             <p style={{ margin:0, fontSize:12, color: C.textMuted, fontWeight:400, fontFamily: FONT }}>
-              Configure and assign a plan or add-on to a school
+              Configure and assign a plan or add-on to a company
             </p>
           </div>
         </div>
@@ -624,7 +627,7 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
 
           {/* SCHOOL */}
           <div style={{ marginBottom:22 }}>
-            <Label required>School</Label>
+            <Label required>Company</Label>
             <SchoolSelect value={selSchool} loading={loadingSchools} error={errors.school}
               options={schoolOpts}
               onChange={v => { setSelSchool(v); setCount(''); setCountSrc(null); setErrors(p => ({ ...p, school: undefined })) }} />
@@ -650,18 +653,18 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
                     display: schoolData.logo ? 'none' : 'flex',
                     width:'100%', height:'100%', alignItems:'center', justifyContent:'center'
                   }}>
-                    {schoolData.subdomain?.slice(0,2).toUpperCase()}
+                    {(schoolData.name || schoolData.schoolName || schoolData.subdomain)?.slice(0,2).toUpperCase()}
                   </span>
                 </div>
                 <div style={{ flex:1, minWidth:0 }}>
                   <p style={{ margin:0, fontSize:13, fontWeight:700, color: C.textDark,
-                    overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{schoolData.schoolName}</p>
+                    overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{schoolData.name || schoolData.schoolName}</p>
                   <p style={{ margin:0, fontSize:10, color: C.textMuted }}>
                     {schoolData.subdomain}.app &nbsp;
                     <span style={{ padding:'1px 6px', borderRadius:10, fontSize:9, fontWeight:700,
-                      background: schoolData.isActive ? C.greenBg : C.redBg,
-                      color: schoolData.isActive ? C.green : C.red }}>
-                      {schoolData.isActive ? 'Active' : 'Inactive'}
+                      background: (schoolData.isActive ?? schoolData.is_active) ? C.greenBg : C.redBg,
+                      color: (schoolData.isActive ?? schoolData.is_active) ? C.green : C.red }}>
+                      {(schoolData.isActive ?? schoolData.is_active) ? 'Active' : 'Inactive'}
                     </span>
                   </p>
                 </div>
@@ -767,7 +770,7 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
               <div style={{ display:'flex', flexDirection:'column', gap:14 }}>
                 {/* user count */}
                 <div>
-                  <Label required hint="(auto-fetched from school)">User Count</Label>
+                  <Label required hint="(auto-fetched from company)">User Count</Label>
                   {loadingCount
                     ? <div style={{ height:38, border:`1.5px solid ${C.border}`, borderRadius:8,
                         background: C.bgSoft, display:'flex', alignItems:'center', gap:8, padding:'0 12px' }}>
@@ -872,7 +875,7 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
         <div style={{ display:'flex', alignItems:'center', gap:6, fontSize:12, color: C.textMuted, fontFamily: FONT }}>
           {schoolData && (
             <><Building2 size={11} color={C.textMuted} />
-            <span style={{ fontWeight:600, color: C.textSoft, fontFamily: FONT }}>{schoolData.schoolName}</span></>
+            <span style={{ fontWeight:600, color: C.textSoft, fontFamily: FONT }}>{schoolData.name || schoolData.schoolName}</span></>
           )}
           {planData && (
             <><span style={{ color: C.border, margin:'0 2px' }}>·</span>
