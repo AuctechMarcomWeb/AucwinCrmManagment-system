@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import {
   Building2, CheckCircle, XCircle, Clock, AlertCircle,
   IndianRupee, Download, FileText, TrendingUp, RefreshCw,
@@ -14,9 +14,9 @@ import { getRequest, patchRequest } from '../../../Helpers'
 
 const { Option } = Select
 
-/* ─── Helpers ─── */
-const tenantName = (row) => row?.tenantDetails?.name || row?.tenantDetails?.schoolName || '—'
-const fmt = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`
+/* --- Helpers --- */
+const tenantName = (row) => row?.tenantDetails?.name || row?.tenantDetails?.schoolName || '�'
+const fmt = (n) => `?${Number(n || 0).toLocaleString('en-IN')}`
 
 const PAID_CFG = {
   PAID:    { bg: 'bg-green-50',  text: 'text-green-700',  border: 'border-green-200',  icon: <CheckCircle size={11} />,  label: 'Paid'    },
@@ -34,7 +34,7 @@ const SUB_CFG = {
 }
 
 const Badge = ({ status, map }) => {
-  const c = map[status] || { bg: 'bg-gray-50', text: 'text-gray-600', border: 'border-gray-200', label: status || '—', icon: null }
+  const c = map[status] || { bg: 'bg-gray-50', text: 'text-gray-600', border: 'border-gray-200', label: status || '�', icon: null }
   return (
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border ${c.bg} ${c.text} ${c.border}`}>
       {c.icon}{c.label}
@@ -42,7 +42,7 @@ const Badge = ({ status, map }) => {
   )
 }
 
-/* ─── Summary Card ─── */
+/* --- Summary Card --- */
 const SCard = ({ label, value, Icon, color }) => {
   const pal = {
     blue:   ['bg-blue-50',   'text-blue-600',   'border-blue-100'  ],
@@ -63,7 +63,7 @@ const SCard = ({ label, value, Icon, color }) => {
   )
 }
 
-/* ─── Mark Paid Modal ─── */
+/* --- Mark Paid Modal --- */
 const MarkPaidModal = ({ open, record, onClose, onSuccess }) => {
   const [paidDate, setPaidDate]     = useState(dayjs().format('YYYY-MM-DD'))
   const [paymentRef, setPaymentRef] = useState('')
@@ -94,7 +94,7 @@ const MarkPaidModal = ({ open, record, onClose, onSuccess }) => {
         {record && (
           <div className="bg-blue-50 rounded-lg p-3 text-sm">
             <p className="font-semibold text-blue-800">{tenantName(record)}</p>
-            <p className="text-blue-600 text-xs mt-0.5">{record.currentPlan?.name} · {fmt(record.totalAmount)}</p>
+            <p className="text-blue-600 text-xs mt-0.5">{record.currentPlan?.name} � {fmt(record.totalAmount)}</p>
           </div>
         )}
         <div>
@@ -122,7 +122,7 @@ const MarkPaidModal = ({ open, record, onClose, onSuccess }) => {
             Cancel
           </button>
           <button onClick={handleSubmit} disabled={loading} className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-lg py-2 text-sm font-semibold">
-            {loading ? 'Saving…' : 'Confirm Payment'}
+            {loading ? 'Saving�' : 'Confirm Payment'}
           </button>
         </div>
       </div>
@@ -130,9 +130,9 @@ const MarkPaidModal = ({ open, record, onClose, onSuccess }) => {
   )
 }
 
-/* ══════════════════════════════════════════════
+/* ----------------------------------------------
    COMPANY BILLING REPORT
-══════════════════════════════════════════════ */
+---------------------------------------------- */
 export default function CompanyBillingReport() {
   const [companies, setCompanies]     = useState([])
   const [selectedId, setSelectedId]   = useState('')
@@ -140,7 +140,7 @@ export default function CompanyBillingReport() {
   const [loading, setLoading]         = useState(false)
   const [markRecord, setMarkRecord]   = useState(null)
 
-  /* ── load companies ── */
+  /* -- load companies -- */
   useEffect(() => {
     getRequest('platform/companies?isPagination=false')
       .then((res) => {
@@ -151,7 +151,7 @@ export default function CompanyBillingReport() {
       .catch(() => {})
   }, [])
 
-  /* ── load subscriptions for selected company ── */
+  /* -- load subscriptions for selected company -- */
   const fetchData = useCallback(async () => {
     if (!selectedId) return
     setLoading(true)
@@ -169,13 +169,13 @@ export default function CompanyBillingReport() {
 
   useEffect(() => { fetchData() }, [fetchData])
 
-  /* ── Summary ── */
+  /* -- Summary -- */
   const totalAmt  = data.reduce((s, r) => s + Number(r.totalAmount || 0), 0)
   const paidAmt   = data.filter(r => r.paidStatus === 'PAID').reduce((s, r) => s + Number(r.totalAmount || 0), 0)
   const pendAmt   = data.filter(r => r.paidStatus !== 'PAID').reduce((s, r) => s + Number(r.totalAmount || 0), 0)
-  const activePlan = data.find(r => r.status === 'ACTIVE')?.currentPlan?.name || '—'
+  const activePlan = data.find(r => r.status === 'ACTIVE')?.currentPlan?.name || '�'
 
-  /* ── Export Excel ── */
+  /* -- Export Excel -- */
   const exportExcel = () => {
     if (!data.length) return toast.error('No data to export')
     const rows = data.map((r, i) => ({
@@ -197,13 +197,13 @@ export default function CompanyBillingReport() {
     saveAs(new Blob([buf], { type: 'application/octet-stream' }), `company-billing-${selectedId}-${dayjs().format('YYYY-MM-DD')}.xlsx`)
   }
 
-  /* ── Export PDF ── */
+  /* -- Export PDF -- */
   const exportPDF = () => {
     if (!data.length) return toast.error('No data to export')
     const doc = new jsPDF({ orientation: 'landscape' })
     const companyLabel = companies.find(c => c._id === selectedId)?.schoolName || companies.find(c => c._id === selectedId)?.name || selectedId
     doc.setFontSize(14)
-    doc.text(`Company Billing Report — ${companyLabel}`, 14, 15)
+    doc.text(`Company Billing Report � ${companyLabel}`, 14, 15)
     doc.setFontSize(9)
     doc.text(`Generated: ${dayjs().format('DD MMM YYYY HH:mm')}`, 14, 22)
     doc.autoTable({
@@ -227,18 +227,18 @@ export default function CompanyBillingReport() {
     doc.save(`company-billing-${companyLabel}-${dayjs().format('YYYY-MM-DD')}.pdf`)
   }
 
-  /* ── Columns ── */
+  /* -- Columns -- */
   const columns = [
     { title: 'Sr', width: 52, render: (_, __, i) => i + 1, align: 'center' },
-    { title: 'Plan Name', render: (_, r) => r.currentPlan?.name || <span className="text-gray-400">—</span> },
-    { title: 'Billing Cycle', render: (_, r) => r.currentPlan?.billingCycle || '—', width: 110 },
+    { title: 'Plan Name', render: (_, r) => r.currentPlan?.name || <span className="text-gray-400">�</span> },
+    { title: 'Billing Cycle', render: (_, r) => r.currentPlan?.billingCycle || '�', width: 110 },
     { title: 'Amount', render: (_, r) => <span className="font-semibold">{fmt(r.totalAmount)}</span>, width: 110 },
     { title: 'Status', render: (_, r) => <Badge status={r.status} map={SUB_CFG} />, width: 100 },
     { title: 'Payment Status', render: (_, r) => <Badge status={r.paidStatus} map={PAID_CFG} />, width: 130 },
-    { title: 'Billing Month', render: (_, r) => r.billingMonth ? dayjs(r.billingMonth).format('MMM YYYY') : '—', width: 115 },
-    { title: 'Due Date', render: (_, r) => r.dueDate ? dayjs(r.dueDate).format('DD MMM YYYY') : '—', width: 110 },
-    { title: 'Paid Date', render: (_, r) => r.paidDate ? dayjs(r.paidDate).format('DD MMM YYYY') : '—', width: 110 },
-    { title: 'Payment Ref', render: (_, r) => r.paymentRef || <span className="text-gray-400">—</span>, width: 130 },
+    { title: 'Billing Month', render: (_, r) => r.billingMonth ? dayjs(r.billingMonth).format('MMM YYYY') : '�', width: 115 },
+    { title: 'Due Date', render: (_, r) => r.dueDate ? dayjs(r.dueDate).format('DD MMM YYYY') : '�', width: 110 },
+    { title: 'Paid Date', render: (_, r) => r.paidDate ? dayjs(r.paidDate).format('DD MMM YYYY') : '�', width: 110 },
+    { title: 'Payment Ref', render: (_, r) => r.paymentRef || <span className="text-gray-400">�</span>, width: 130 },
     {
       title: 'Action',
       fixed: 'right',
@@ -248,12 +248,12 @@ export default function CompanyBillingReport() {
           <button onClick={() => setMarkRecord(r)} className="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
             Mark Paid
           </button>
-        ) : <span className="text-xs text-gray-400">—</span>,
+        ) : <span className="text-xs text-gray-400">�</span>,
     },
   ]
 
   return (
-    <div className="p-5 space-y-5 min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -286,7 +286,7 @@ export default function CompanyBillingReport() {
         <Select
           showSearch
           allowClear
-          placeholder="Choose a company to view their billing history…"
+          placeholder="Choose a company to view their billing history�"
           value={selectedId || undefined}
           onChange={(v) => { setSelectedId(v || ''); setData([]) }}
           optionFilterProp="children"
@@ -299,7 +299,7 @@ export default function CompanyBillingReport() {
         </Select>
       </div>
 
-      {/* Summary Cards — only after company selected */}
+      {/* Summary Cards � only after company selected */}
       {selectedId && !loading && data.length > 0 && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <SCard label="Total Amount"  value={fmt(totalAmt)}  Icon={IndianRupee}  color="blue"   />

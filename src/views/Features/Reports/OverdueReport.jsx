@@ -114,28 +114,30 @@ export default function OverdueReport() {
   const fetchData = useCallback(async () => {
     setLoading(true)
     try {
-      /* Fetch OVERDUE explicitly */
-      const [resOverdue, resUnpaid] = await Promise.all([
-        getRequest('subscription?paidStatus=OVERDUE&isPagination=false'),
-        getRequest('subscription?paidStatus=UNPAID&isPagination=false'),
-      ])
+      // Fetch all subscriptions (not paginated) and filter client-side
+      // because OVERDUE may not be set in DB — we check dueDate < today + paidStatus != PAID
+      const res = await getRequest('subscription?isPagination=false')
+      const d   = res?.data?.data
+      const all = d?.subscriptions || (Array.isArray(d) ? d : [])
 
-      const extract = (res) => {
-        const d = res?.data?.data
-        return d?.subscriptions || (Array.isArray(d) ? d : [])
-      }
+      const today = dayjs()
+      const overdue = all.filter(r => {
+        // Already marked OVERDUE
+        if (r.paidStatus === 'OVERDUE') return true
+        // UNPAID or PENDING with past due date
+        if (['UNPAID', 'PENDING'].includes(r.paidStatus)) {
+          if (r.dueDate && today.isAfter(dayjs(r.dueDate))) return true
+        }
+        // Active subscription with no payment
+        if (r.status === 'ACTIVE' && r.paidStatus !== 'PAID') {
+          if (r.dueDate && today.isAfter(dayjs(r.dueDate))) return true
+        }
+        return false
+      })
 
-      const overdueList = extract(resOverdue)
-      const unpaidList  = extract(resUnpaid).filter(r => r.dueDate && dayjs().isAfter(dayjs(r.dueDate)))
-
-      /* Merge, deduplicate by _id */
-      const map = new Map()
-      ;[...overdueList, ...unpaidList].forEach(r => map.set(r._id, r))
-      const merged = Array.from(map.values())
-
-      /* Sort by overdue days desc */
-      merged.sort((a, b) => overdueDays(b.dueDate) - overdueDays(a.dueDate))
-      setData(merged)
+      // Sort by overdue days desc
+      overdue.sort((a, b) => overdueDays(b.dueDate) - overdueDays(a.dueDate))
+      setData(overdue)
     } catch {
       toast.error('Failed to load overdue data')
     } finally {
@@ -217,77 +219,84 @@ export default function OverdueReport() {
   ]
 
   return (
-    <div className="p-5 space-y-5 min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-rose-600 rounded-xl flex items-center justify-center">
             <AlertTriangle className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-gray-800">Overdue Payments</h1>
-            <p className="text-xs text-gray-500">Companies with unpaid / overdue dues</p>
+            <h1 className="text-lg font-bold text-gray-800">Overdue Payments</h1>
+            <p className="text-xs text-gray-400">Companies with unpaid / overdue dues</p>
           </div>
         </div>
         <div className="flex gap-2">
-          <button onClick={fetchData} className="flex items-center gap-1.5 border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-sm font-medium px-3 py-2 rounded-lg">
-            <RefreshCw size={14} /> Refresh
+          <button onClick={fetchData}
+            className="flex items-center gap-1.5 border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 text-sm font-medium px-3 py-2 rounded-lg transition">
+            <RefreshCw size={13} /> Refresh
           </button>
-          <button onClick={exportExcel} className="flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-3 py-2 rounded-lg">
-            <Download size={14} /> Export Excel
+          <button onClick={exportExcel}
+            className="flex items-center gap-1.5 bg-[#0c3b73] hover:bg-[#0a2f5c] text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+            <Download size={13} /> Export Excel
           </button>
+        </div>
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+        <div className="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-rose-50 flex items-center justify-center flex-shrink-0">
+            <AlertTriangle className="w-6 h-6 text-rose-600" />
+          </div>
+          <div>
+            <p className="text-xs text-gray-500 font-medium">Total Overdue Companies</p>
+            <p className="text-3xl font-bold text-rose-700 leading-tight">{data.length}</p>
+          </div>
+        </div>
+        <div className="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center flex-shrink-0">
+            <IndianRupee className="w-6 h-6 text-red-600" />
+          </div>
+          <div>
+            <p className="text-xs text-gray-500 font-medium">Total Overdue Amount</p>
+            <p className="text-3xl font-bold text-red-700 leading-tight">{fmt(totalAmount)}</p>
+          </div>
         </div>
       </div>
 
       {/* Alert Banner */}
       {!loading && data.length > 0 && (
-        <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-rose-500 flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="text-sm font-semibold text-rose-800">
-              {data.length} {data.length === 1 ? 'company has' : 'companies have'} overdue or unpaid amounts
-            </p>
-            <p className="text-xs text-rose-600 mt-0.5">
-              Total outstanding: <span className="font-bold">{fmt(totalAmount)}</span>. Take action to collect payments.
-            </p>
-          </div>
+        <div className="bg-rose-50 border border-rose-200 rounded-xl p-3.5 mb-4 flex items-start gap-3">
+          <AlertTriangle className="w-4 h-4 text-rose-500 flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-rose-700 font-medium">
+            {data.length} {data.length === 1 ? 'company has' : 'companies have'} outstanding payments totalling <span className="font-bold">{fmt(totalAmount)}</span>
+          </p>
         </div>
       )}
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-2 gap-4">
-        <div className="bg-white rounded-xl border border-rose-100 p-4 flex items-center gap-3 shadow-sm">
-          <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center">
-            <AlertTriangle className="w-5 h-5 text-rose-600" />
-          </div>
-          <div>
-            <p className="text-xs text-gray-500">Total Overdue Count</p>
-            <p className="text-2xl font-bold text-rose-700">{data.length}</p>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl border border-red-100 p-4 flex items-center gap-3 shadow-sm">
-          <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
-            <IndianRupee className="w-5 h-5 text-red-600" />
-          </div>
-          <div>
-            <p className="text-xs text-gray-500">Total Overdue Amount</p>
-            <p className="text-2xl font-bold text-red-700">{fmt(totalAmount)}</p>
-          </div>
-        </div>
-      </div>
-
       {/* Table */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         <Table
           dataSource={data}
           columns={columns}
           rowKey="_id"
           loading={loading}
-          pagination={{ pageSize: 20, showTotal: (t) => `Total ${t} overdue records`, showSizeChanger: false }}
-          scroll={{ x: 1100 }}
+          pagination={{
+            pageSize: 20,
+            showTotal: (t) => `Total ${t} overdue records`,
+            showSizeChanger: false,
+          }}
+          scroll={{ x: 900 }}
           size="middle"
           rowClassName={(r) => overdueDays(r.dueDate) > 30 ? 'bg-rose-50/40' : ''}
-          locale={{ emptyText: <Empty description="No overdue payments found 🎉" /> }}
+          locale={{ emptyText: (
+            <div className="py-10 text-center">
+              <CheckCircle className="w-10 h-10 text-green-400 mx-auto mb-2" />
+              <p className="text-sm text-gray-400 font-medium">No overdue payments 🎉</p>
+              <p className="text-xs text-gray-300 mt-1">All companies are up to date</p>
+            </div>
+          )}}
         />
       </div>
 

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import {
   BarChart2, Download, CheckCircle, XCircle, Clock,
   AlertCircle, IndianRupee, TrendingUp, RefreshCw, FileText,
@@ -12,10 +12,10 @@ import { getRequest, patchRequest } from '../../../Helpers'
 
 const { Option } = Select
 
-/* ─── Helpers ─── */
-const tenantName = (row) => row?.tenantDetails?.name || row?.tenantDetails?.schoolName || '—'
+/* --- Helpers --- */
+const tenantName = (row) => row?.tenantDetails?.name || row?.tenantDetails?.schoolName || '�'
 
-const fmt = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`
+const fmt = (n) => `?${Number(n || 0).toLocaleString('en-IN')}`
 
 const PAID_CFG = {
   PAID:    { bg: 'bg-green-50',  text: 'text-green-700',  border: 'border-green-200',  icon: <CheckCircle size={11} />,  label: 'Paid'    },
@@ -33,7 +33,7 @@ const SUB_CFG = {
 }
 
 const Badge = ({ status, map }) => {
-  const c = map[status] || { bg: 'bg-gray-50', text: 'text-gray-600', border: 'border-gray-200', label: status || '—', icon: null }
+  const c = map[status] || { bg: 'bg-gray-50', text: 'text-gray-600', border: 'border-gray-200', label: status || '�', icon: null }
   return (
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border ${c.bg} ${c.text} ${c.border}`}>
       {c.icon}{c.label}
@@ -41,7 +41,7 @@ const Badge = ({ status, map }) => {
   )
 }
 
-/* ─── KPI Card ─── */
+/* --- KPI Card --- */
 const KPI = ({ label, value, sub, Icon, color }) => {
   const pal = {
     green:  ['bg-green-50',  'text-green-600',  'border-green-100' ],
@@ -64,7 +64,7 @@ const KPI = ({ label, value, sub, Icon, color }) => {
   )
 }
 
-/* ─── Mark Paid Modal ─── */
+/* --- Mark Paid Modal --- */
 const MarkPaidModal = ({ open, record, onClose, onSuccess }) => {
   const [paidDate, setPaidDate]     = useState(dayjs().format('YYYY-MM-DD'))
   const [paymentRef, setPaymentRef] = useState('')
@@ -95,7 +95,7 @@ const MarkPaidModal = ({ open, record, onClose, onSuccess }) => {
         {record && (
           <div className="bg-blue-50 rounded-lg p-3 text-sm">
             <p className="font-semibold text-blue-800">{tenantName(record)}</p>
-            <p className="text-blue-600 text-xs mt-0.5">{record.currentPlan?.name} · {fmt(record.totalAmount)}</p>
+            <p className="text-blue-600 text-xs mt-0.5">{record.currentPlan?.name} � {fmt(record.totalAmount)}</p>
           </div>
         )}
         <div>
@@ -130,7 +130,7 @@ const MarkPaidModal = ({ open, record, onClose, onSuccess }) => {
             disabled={loading}
             className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-lg py-2 text-sm font-semibold"
           >
-            {loading ? 'Saving…' : 'Confirm Payment'}
+            {loading ? 'Saving�' : 'Confirm Payment'}
           </button>
         </div>
       </div>
@@ -138,9 +138,9 @@ const MarkPaidModal = ({ open, record, onClose, onSuccess }) => {
   )
 }
 
-/* ══════════════════════════════════════════════
+/* ----------------------------------------------
    BILLING REPORT
-══════════════════════════════════════════════ */
+---------------------------------------------- */
 export default function BillingReport() {
   const [data, setData]           = useState([])
   const [total, setTotal]         = useState(0)
@@ -158,7 +158,7 @@ export default function BillingReport() {
   /* mark paid */
   const [markRecord, setMarkRecord] = useState(null)
 
-  /* ── load companies ── */
+  /* -- load companies -- */
   useEffect(() => {
     getRequest('platform/companies?isPagination=false')
       .then((res) => {
@@ -169,7 +169,7 @@ export default function BillingReport() {
       .catch(() => {})
   }, [])
 
-  /* ── load subscriptions ── */
+  /* -- load subscriptions -- */
   const fetchData = useCallback(async () => {
     setLoading(true)
     try {
@@ -194,12 +194,12 @@ export default function BillingReport() {
   /* reset page when filters change */
   const handleFilterChange = (setter) => (val) => { setter(val); setPage(1) }
 
-  /* ── KPIs ── */
+  /* -- KPIs -- */
   const totalBilled    = data.reduce((s, r) => s + Number(r.totalAmount || 0), 0)
   const totalCollected = data.filter(r => r.paidStatus === 'PAID').reduce((s, r) => s + Number(r.totalAmount || 0), 0)
   const totalPending   = data.filter(r => r.paidStatus !== 'PAID').reduce((s, r) => s + Number(r.totalAmount || 0), 0)
 
-  /* ── Export ── */
+  /* -- Export -- */
   const exportExcel = () => {
     if (!data.length) return toast.error('No data to export')
     const rows = data.map((r, i) => ({
@@ -223,7 +223,7 @@ export default function BillingReport() {
     saveAs(new Blob([buf], { type: 'application/octet-stream' }), `billing-report-${dayjs().format('YYYY-MM-DD')}.xlsx`)
   }
 
-  /* ── Table columns ── */
+  /* -- Table columns -- */
   const columns = [
     { title: 'Sr', width: 52, render: (_, __, i) => (page - 1) * limit + i + 1, align: 'center' },
     {
@@ -235,24 +235,24 @@ export default function BillingReport() {
         </div>
       ),
     },
-    { title: 'Plan', render: (_, r) => r.currentPlan?.name || <span className="text-gray-400">—</span> },
-    { title: 'Billing Cycle', render: (_, r) => r.currentPlan?.billingCycle || '—', width: 110 },
+    { title: 'Plan', render: (_, r) => r.currentPlan?.name || <span className="text-gray-400">�</span> },
+    { title: 'Billing Cycle', render: (_, r) => r.currentPlan?.billingCycle || '�', width: 110 },
     { title: 'Amount', render: (_, r) => <span className="font-semibold">{fmt(r.totalAmount)}</span>, width: 110 },
     { title: 'Status', render: (_, r) => <Badge status={r.status} map={SUB_CFG} />, width: 100 },
     { title: 'Payment', render: (_, r) => <Badge status={r.paidStatus} map={PAID_CFG} />, width: 100 },
     {
       title: 'Billing Month',
-      render: (_, r) => r.billingMonth ? dayjs(r.billingMonth).format('MMM YYYY') : '—',
+      render: (_, r) => r.billingMonth ? dayjs(r.billingMonth).format('MMM YYYY') : '�',
       width: 115,
     },
     {
       title: 'Due Date',
-      render: (_, r) => r.dueDate ? dayjs(r.dueDate).format('DD MMM YYYY') : '—',
+      render: (_, r) => r.dueDate ? dayjs(r.dueDate).format('DD MMM YYYY') : '�',
       width: 110,
     },
     {
       title: 'Paid Date',
-      render: (_, r) => r.paidDate ? dayjs(r.paidDate).format('DD MMM YYYY') : '—',
+      render: (_, r) => r.paidDate ? dayjs(r.paidDate).format('DD MMM YYYY') : '�',
       width: 110,
     },
     {
@@ -268,13 +268,13 @@ export default function BillingReport() {
             Mark Paid
           </button>
         ) : (
-          <span className="text-xs text-gray-400">—</span>
+          <span className="text-xs text-gray-400">�</span>
         ),
     },
   ]
 
   return (
-    <div className="p-5 space-y-5 min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">

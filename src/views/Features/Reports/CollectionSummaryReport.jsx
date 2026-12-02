@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import {
   TrendingUp, IndianRupee, Building2, CheckCircle,
   Clock, AlertCircle, Download, RefreshCw, Percent, BarChart2,
@@ -10,11 +10,11 @@ import * as XLSX from 'xlsx'
 import { saveAs } from 'file-saver'
 import { getRequest } from '../../../Helpers'
 
-/* ─── Helpers ─── */
-const tenantName = (row) => row?.tenantDetails?.name || row?.tenantDetails?.schoolName || '—'
-const fmt = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`
+/* --- Helpers --- */
+const tenantName = (row) => row?.tenantDetails?.name || row?.tenantDetails?.schoolName || '�'
+const fmt = (n) => `?${Number(n || 0).toLocaleString('en-IN')}`
 
-/* ─── Status Bar ─── */
+/* --- Status Bar --- */
 const StatusBar = ({ paid, pending, overdue, total }) => {
   if (!total) return null
   const paidPct    = Math.round((paid    / total) * 100)
@@ -40,7 +40,7 @@ const StatusBar = ({ paid, pending, overdue, total }) => {
   )
 }
 
-/* ─── KPI Card ─── */
+/* --- KPI Card --- */
 const KPI = ({ label, value, sub, Icon, color }) => {
   const pal = {
     blue:   ['bg-blue-50',   'text-blue-600',   'border-blue-100'  ],
@@ -64,7 +64,7 @@ const KPI = ({ label, value, sub, Icon, color }) => {
   )
 }
 
-/* ─── Company Card ─── */
+/* --- Company Card --- */
 const CompanyCard = ({ row }) => {
   const paid  = row.paidStatus === 'PAID'
   const overdue = row.paidStatus === 'OVERDUE'
@@ -76,7 +76,7 @@ const CompanyCard = ({ row }) => {
         <p className="font-semibold text-gray-800 text-sm truncate flex-1 mr-2">{tenantName(row)}</p>
         <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${payBg} ${payTxt}`}>{row.paidStatus}</span>
       </div>
-      <p className="text-xs text-gray-500 mb-1">{row.currentPlan?.name || '—'} · {row.currentPlan?.billingCycle || ''}</p>
+      <p className="text-xs text-gray-500 mb-1">{row.currentPlan?.name || '�'} � {row.currentPlan?.billingCycle || ''}</p>
       <p className="text-lg font-bold text-gray-700">{fmt(row.totalAmount)}</p>
       {row.dueDate && (
         <p className="text-xs text-gray-400 mt-1">
@@ -89,9 +89,9 @@ const CompanyCard = ({ row }) => {
 
 const TABS = ['All', 'PAID', 'PENDING', 'OVERDUE']
 
-/* ══════════════════════════════════════════════
+/* ----------------------------------------------
    COLLECTION SUMMARY REPORT
-══════════════════════════════════════════════ */
+---------------------------------------------- */
 export default function CollectionSummaryReport() {
   const [data, setData]       = useState([])
   const [loading, setLoading] = useState(false)
@@ -114,7 +114,7 @@ export default function CollectionSummaryReport() {
 
   useEffect(() => { fetchData() }, [fetchData])
 
-  /* ── KPIs ── */
+  /* -- KPIs -- */
   const totalBilled    = data.reduce((s, r) => s + Number(r.totalAmount || 0), 0)
   const collected      = data.filter(r => r.paidStatus === 'PAID').reduce((s, r) => s + Number(r.totalAmount || 0), 0)
   const outstanding    = data.filter(r => r.paidStatus !== 'PAID').reduce((s, r) => s + Number(r.totalAmount || 0), 0)
@@ -127,10 +127,10 @@ export default function CollectionSummaryReport() {
   /* unique companies */
   const uniqueCompanies = new Set(data.map(r => r.workspaceId || r.tenantDetails?.subdomain).filter(Boolean)).size
 
-  /* ── Filtered list ── */
+  /* -- Filtered list -- */
   const filtered = tab === 'All' ? data : data.filter(r => r.paidStatus === tab)
 
-  /* ── Export ── */
+  /* -- Export -- */
   const exportExcel = () => {
     if (!data.length) return toast.error('No data to export')
     const rows = data.map((r, i) => ({
@@ -152,7 +152,7 @@ export default function CollectionSummaryReport() {
     saveAs(new Blob([buf], { type: 'application/octet-stream' }), `collection-summary-${dayjs().format('YYYY-MM-DD')}.xlsx`)
   }
 
-  /* ── Table columns ── */
+  /* -- Table columns -- */
   const columns = [
     { title: 'Sr', width: 52, render: (_, __, i) => i + 1, align: 'center' },
     {
@@ -164,7 +164,7 @@ export default function CollectionSummaryReport() {
         </div>
       ),
     },
-    { title: 'Plan', render: (_, r) => r.currentPlan?.name || '—' },
+    { title: 'Plan', render: (_, r) => r.currentPlan?.name || '�' },
     { title: 'Amount', render: (_, r) => <span className="font-semibold">{fmt(r.totalAmount)}</span>, width: 110 },
     {
       title: 'Payment Status',
@@ -177,18 +177,18 @@ export default function CollectionSummaryReport() {
         }[r.paidStatus] || ['bg-gray-50', 'text-gray-600', 'border-gray-200']
         return (
           <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${cfg[0]} ${cfg[1]} ${cfg[2]}`}>
-            {r.paidStatus || '—'}
+            {r.paidStatus || '�'}
           </span>
         )
       },
       width: 130,
     },
-    { title: 'Due Date', render: (_, r) => r.dueDate ? dayjs(r.dueDate).format('DD MMM YYYY') : '—', width: 110 },
-    { title: 'Paid Date', render: (_, r) => r.paidDate ? dayjs(r.paidDate).format('DD MMM YYYY') : '—', width: 110 },
+    { title: 'Due Date', render: (_, r) => r.dueDate ? dayjs(r.dueDate).format('DD MMM YYYY') : '�', width: 110 },
+    { title: 'Paid Date', render: (_, r) => r.paidDate ? dayjs(r.paidDate).format('DD MMM YYYY') : '�', width: 110 },
   ]
 
   return (
-    <div className="p-5 space-y-5 min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -286,7 +286,7 @@ export default function CollectionSummaryReport() {
                 <tr key={row._id} className="border-b border-gray-100 hover:bg-gray-50">
                   {columns.map(c => (
                     <td key={c.title} className="px-4 py-3 text-gray-700">
-                      {c.render ? c.render(null, row, i) : '—'}
+                      {c.render ? c.render(null, row, i) : '�'}
                     </td>
                   ))}
                 </tr>
