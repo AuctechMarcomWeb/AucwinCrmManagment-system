@@ -34,14 +34,14 @@ const SUB_CFG = {
 
 /* ─── KPI Card ─── */
 const KPI = ({ label, value, sub, Icon, iconBg, iconColor, borderColor }) => (
-  <div className={`bg-white rounded-xl border-l-4 ${borderColor} border border-gray-200 p-4 flex items-center gap-3`}>
-    <div className={`w-11 h-11 rounded-xl ${iconBg} flex items-center justify-center flex-shrink-0`}>
-      <Icon size={20} className={iconColor} />
+  <div className={`bg-white rounded-xl border border-gray-200 border-l-4 ${borderColor} p-3.5 flex items-center gap-3`}>
+    <div className={`w-10 h-10 rounded-lg ${iconBg} flex items-center justify-center flex-shrink-0`}>
+      <Icon size={18} className={iconColor} />
     </div>
-    <div className="min-w-0">
-      <p className="text-xs text-gray-500 font-medium leading-tight">{label}</p>
-      <p className="text-xl font-bold text-gray-800 leading-tight truncate">{value}</p>
-      {sub && <p className="text-[11px] text-gray-400 mt-0.5">{sub}</p>}
+    <div className="min-w-0 flex-1">
+      <p className="text-[11px] text-gray-500 font-medium truncate">{label}</p>
+      <p className="text-lg font-bold text-gray-800 leading-tight">{value}</p>
+      {sub && <p className="text-[10px] text-gray-400">{sub}</p>}
     </div>
   </div>
 )
@@ -295,22 +295,24 @@ export default function CollectionSummaryReport() {
       </div>
 
       {/* ── KPI Grid ── */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
-        <KPI label="Companies"        value={uniqueCos}         Icon={Building2}   iconBg="bg-blue-50"   iconColor="text-blue-600"   borderColor="border-l-blue-500"   />
-        <KPI label="Total Billed"     value={fmt(totalBilled)}  Icon={IndianRupee} iconBg="bg-violet-50" iconColor="text-violet-600" borderColor="border-l-violet-500" />
-        <KPI label="Collected"        value={fmt(collected)}    Icon={CheckCircle} iconBg="bg-green-50"  iconColor="text-green-600"  borderColor="border-l-green-500"  />
-        <KPI label="Outstanding"      value={fmt(outstanding)}  Icon={AlertCircle} iconBg="bg-amber-50"  iconColor="text-amber-600"  borderColor="border-l-amber-500"  />
-        <KPI label="Recovery Rate"    value={`${recoveryRate}%`} sub={`${paidCount} paid`} Icon={Percent} iconBg="bg-teal-50" iconColor="text-teal-600" borderColor="border-l-teal-500" />
-        <KPI label="Active Subs"      value={activeCount}       Icon={CreditCard}  iconBg="bg-indigo-50" iconColor="text-indigo-600" borderColor="border-l-indigo-500" />
+      <div className="grid grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
+        <KPI label="Companies"     value={uniqueCos}          Icon={Building2}   iconBg="bg-blue-50"   iconColor="text-blue-600"   borderColor="border-l-blue-500"   />
+        <KPI label="Total Billed"  value={fmt(totalBilled)}   Icon={IndianRupee} iconBg="bg-violet-50" iconColor="text-violet-600" borderColor="border-l-violet-500" />
+        <KPI label="Collected"     value={fmt(collected)}     Icon={CheckCircle} iconBg="bg-green-50"  iconColor="text-green-600"  borderColor="border-l-green-500"  />
+        <KPI label="Outstanding"   value={fmt(outstanding)}   Icon={AlertCircle} iconBg="bg-amber-50"  iconColor="text-amber-600"  borderColor="border-l-amber-500"  />
+        <KPI label="Recovery Rate" value={`${recoveryRate}%`} sub={`${paidCount} paid`} Icon={Percent} iconBg="bg-teal-50" iconColor="text-teal-600" borderColor="border-l-teal-500" />
+        <KPI label="Active Subs"   value={activeCount}        Icon={CreditCard}  iconBg="bg-indigo-50" iconColor="text-indigo-600" borderColor="border-l-indigo-500" />
       </div>
 
-      {/* ── Status Bar Card ── */}
-      <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+      {/* ── Status Bar + Filters combined ── */}
+      <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4 space-y-4">
+
+        {/* Status Bar */}
         <StatusBar paid={paidCount} pending={pendingCount} overdue={overdueCount} total={data.length} />
-      </div>
 
-      {/* ── Filters ── */}
-      <div className="bg-white rounded-xl border border-gray-200 p-3.5 mb-4">
+        <div className="border-t border-gray-100" />
+
+        {/* Filters */}
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-1.5 text-sm font-medium text-gray-500">
             <Filter size={14} /> Filters
@@ -378,7 +380,7 @@ export default function CollectionSummaryReport() {
           )}
 
           <span className="ml-auto text-xs text-gray-400 font-medium">
-            Showing <span className="text-gray-700 font-bold">{filtered.length}</span> of {data.length} records
+            Showing <span className="text-gray-700 font-bold">{filtered.length}</span> of {data.length}
           </span>
         </div>
       </div>
