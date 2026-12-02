@@ -1,97 +1,76 @@
 ﻿import React, { useState, useEffect, useCallback } from 'react'
 import {
   PieChart, Users, Zap, CreditCard, AlertTriangle,
-  Download, RefreshCw, TrendingUp, Clock, XCircle, CheckCircle,
+  Download, RefreshCw, TrendingUp, Clock, XCircle,
+  CheckCircle, Filter, Building2,
 } from 'lucide-react'
-import { Table, Empty } from 'antd'
+import { Table, Empty, Select, Tag } from 'antd'
 import toast from 'react-hot-toast'
 import dayjs from 'dayjs'
 import * as XLSX from 'xlsx'
 import { saveAs } from 'file-saver'
 import { getRequest } from '../../../Helpers'
 
+const { Option } = Select
+
 /* ─── Helpers ─── */
 const tenantName = (row) => row?.tenantDetails?.name || row?.tenantDetails?.schoolName || '—'
-const fmt = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`
+const daysLeft   = (endDate) => endDate ? dayjs(endDate).diff(dayjs(), 'day') : null
 
-const daysLeft = (endDate) => {
-  if (!endDate) return null
-  return dayjs(endDate).diff(dayjs(), 'day')
+/* ─── Status maps ─── */
+const SUB_STATUS = {
+  ACTIVE:    { label: 'Active',    color: 'success'  },
+  TRIAL:     { label: 'Trial',     color: 'processing'},
+  EXPIRED:   { label: 'Expired',   color: 'default'  },
+  CANCELLED: { label: 'Cancelled', color: 'error'    },
+  PENDING:   { label: 'Pending',   color: 'warning'  },
+}
+const PAY_STATUS = {
+  PAID:    { label: 'Paid',    color: 'success' },
+  UNPAID:  { label: 'Unpaid',  color: 'error'   },
+  PENDING: { label: 'Pending', color: 'warning' },
+  OVERDUE: { label: 'Overdue', color: 'error'   },
 }
 
-/* ─── Status config ─── */
-const PLAN_STATUS = {
-  ACTIVE:    { label: 'Active',    bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200' },
-  TRIAL:     { label: 'Trial',     bg: 'bg-blue-50',    text: 'text-blue-700',    border: 'border-blue-200'    },
-  EXPIRED:   { label: 'Expired',   bg: 'bg-gray-100',   text: 'text-gray-600',    border: 'border-gray-300'    },
-  CANCELLED: { label: 'Cancelled', bg: 'bg-red-50',     text: 'text-red-600',     border: 'border-red-200'     },
-  PENDING:   { label: 'Pending',   bg: 'bg-yellow-50',  text: 'text-yellow-700',  border: 'border-yellow-200'  },
-}
-
-const PAID_STATUS = {
-  PAID:    { bg: 'bg-green-50',  text: 'text-green-700',  border: 'border-green-200',  label: 'Paid'    },
-  UNPAID:  { bg: 'bg-red-50',    text: 'text-red-700',    border: 'border-red-200',    label: 'Unpaid'  },
-  PENDING: { bg: 'bg-orange-50', text: 'text-orange-700', border: 'border-orange-200', label: 'Pending' },
-  OVERDUE: { bg: 'bg-rose-50',   text: 'text-rose-700',   border: 'border-rose-200',   label: 'Overdue' },
-}
-
-const StatusBadge = ({ status, map }) => {
-  const c = map[status] || { bg: 'bg-gray-50', text: 'text-gray-600', border: 'border-gray-200', label: status || '—' }
-  return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${c.bg} ${c.text} ${c.border}`}>
-      {c.label}
-    </span>
-  )
-}
-
-/* ─── Distribution Tile ─── */
-const Tile = ({ label, count, Icon, color, onClick, active }) => {
-  const pal = {
-    blue:    ['bg-blue-50',    'text-blue-600',    'border-blue-200',    'bg-blue-600'   ],
-    green:   ['bg-green-50',   'text-green-600',   'border-green-200',   'bg-green-600'  ],
-    cyan:    ['bg-cyan-50',    'text-cyan-600',    'border-cyan-200',    'bg-cyan-600'   ],
-    gray:    ['bg-gray-100',   'text-gray-600',    'border-gray-200',    'bg-gray-500'   ],
-    red:     ['bg-red-50',     'text-red-600',     'border-red-200',     'bg-red-600'    ],
-    amber:   ['bg-amber-50',   'text-amber-600',   'border-amber-200',   'bg-amber-500'  ],
-    orange:  ['bg-orange-50',  'text-orange-600',  'border-orange-200',  'bg-orange-500' ],
-  }[color] || ['bg-blue-50', 'text-blue-600', 'border-blue-200', 'bg-blue-600']
-  return (
-    <button
-      onClick={onClick}
-      className={`bg-white rounded-xl border-2 p-4 flex flex-col items-start gap-2 shadow-sm hover:shadow-md transition-all text-left w-full ${
-        active ? `border-current ${pal[1]}` : `border-gray-200`
-      }`}
-    >
-      <div className={`w-9 h-9 rounded-xl ${pal[0]} flex items-center justify-center`}>
-        <Icon className={`w-4 h-4 ${pal[1]}`} />
+/* ─── KPI Tile ─── */
+const Tile = ({ label, value, Icon, iconBg, iconColor, border, active, onClick }) => (
+  <div
+    onClick={onClick}
+    className={`bg-white rounded-xl border-2 p-4 cursor-pointer transition-all hover:shadow-md ${
+      active ? border + ' shadow-md' : 'border-gray-200'
+    }`}
+  >
+    <div className="flex items-center justify-between mb-3">
+      <div className={`w-9 h-9 rounded-lg ${iconBg} flex items-center justify-center`}>
+        <Icon size={16} className={iconColor} />
       </div>
-      <div>
-        <p className="text-xs text-gray-500">{label}</p>
-        <p className="text-2xl font-bold text-gray-800">{count}</p>
-      </div>
-    </button>
-  )
-}
+      {active && <div className={`w-2 h-2 rounded-full ${iconBg.replace('bg-', 'bg-').replace('-50','-500')}`} />}
+    </div>
+    <p className="text-xs text-gray-500 font-medium mb-1">{label}</p>
+    <p className="text-2xl font-bold text-gray-800">{value}</p>
+  </div>
+)
 
-const TABS = ['All', 'ACTIVE', 'TRIAL', 'EXPIRED', 'PENDING']
-
-/* ══════════════════════════════════════════════
-   PLAN DISTRIBUTION REPORT
-══════════════════════════════════════════════ */
+/* ══════════════ MAIN ══════════════ */
 export default function PlanDistributionReport() {
-  const [data, setData]       = useState([])
-  const [loading, setLoading] = useState(false)
-  const [tab, setTab]         = useState('All')
+  const [data,       setData]       = useState([])
+  const [loading,    setLoading]    = useState(false)
+
+  /* Filters */
+  const [filterStatus,  setFilterStatus]  = useState(null)   // ACTIVE|TRIAL|EXPIRED|CANCELLED|PENDING
+  const [filterPayment, setFilterPayment] = useState(null)   // PAID|UNPAID|PENDING|OVERDUE
+  const [filterCycle,   setFilterCycle]   = useState(null)   // Monthly|Yearly
+  const [filterExpiry,  setFilterExpiry]  = useState(null)   // 'soon'|'expired'|'valid'
 
   const fetchData = useCallback(async () => {
     setLoading(true)
     try {
-      const res = await getRequest('subscription?isPagination=false')
-      const d   = res?.data?.data
+      const res  = await getRequest('subscription?isPagination=false')
+      const d    = res?.data?.data
       const list = d?.subscriptions || (Array.isArray(d) ? d : [])
       setData(list)
     } catch {
-      toast.error('Failed to load plan distribution data')
+      toast.error('Failed to load data')
     } finally {
       setLoading(false)
     }
@@ -100,164 +79,329 @@ export default function PlanDistributionReport() {
   useEffect(() => { fetchData() }, [fetchData])
 
   /* ── Counts ── */
-  const countOf = (status) => data.filter(r => r.status === status).length
+  const countOf      = (st) => data.filter(r => r.status === st).length
   const expiringSoon = data.filter(r => {
     const dl = daysLeft(r.currentPlan?.endDate)
     return dl !== null && dl >= 0 && dl <= 30 && r.status === 'ACTIVE'
   })
 
-  /* ── Filtered list ── */
-  const filtered = tab === 'All' ? data : data.filter(r => r.status === tab)
+  /* ── Filter logic ── */
+  const filtered = data.filter(r => {
+    if (filterStatus  && r.status    !== filterStatus)                      return false
+    if (filterPayment && r.paidStatus !== filterPayment)                    return false
+    if (filterCycle   && r.currentPlan?.billingCycle !== filterCycle)       return false
+    if (filterExpiry === 'soon') {
+      const dl = daysLeft(r.currentPlan?.endDate)
+      if (!(dl !== null && dl >= 0 && dl <= 30 && r.status === 'ACTIVE'))  return false
+    }
+    if (filterExpiry === 'expired') {
+      const dl = daysLeft(r.currentPlan?.endDate)
+      if (!(dl !== null && dl < 0))                                        return false
+    }
+    if (filterExpiry === 'valid') {
+      const dl = daysLeft(r.currentPlan?.endDate)
+      if (!(dl !== null && dl > 30))                                       return false
+    }
+    return true
+  })
+
+  const hasFilter = filterStatus || filterPayment || filterCycle || filterExpiry
+  const clearFilters = () => {
+    setFilterStatus(null); setFilterPayment(null)
+    setFilterCycle(null);  setFilterExpiry(null)
+  }
 
   /* ── Export ── */
   const exportExcel = () => {
-    if (!data.length) return toast.error('No data to export')
-    const src = tab === 'All' ? data : filtered
-    const rows = src.map((r, i) => {
+    if (!filtered.length) return toast.error('No data to export')
+    const rows = filtered.map((r, i) => {
       const dl = daysLeft(r.currentPlan?.endDate)
       return {
-        Sr: i + 1,
-        Company: tenantName(r),
-        Subdomain: r.tenantDetails?.subdomain || '',
-        'Plan Name': r.currentPlan?.name || '',
-        'Billing Cycle': r.currentPlan?.billingCycle || '',
-        Status: r.status || '',
-        'Valid Till': r.currentPlan?.endDate ? dayjs(r.currentPlan.endDate).format('DD MMM YYYY') : '',
-        'Days Left': dl ?? '',
+        'Sr.':            i + 1,
+        'Company':        tenantName(r),
+        'Subdomain':      r.tenantDetails?.subdomain || '',
+        'Plan Name':      r.currentPlan?.name || '',
+        'Billing Cycle':  r.currentPlan?.billingCycle || '',
+        'Status':         r.status || '',
+        'Valid Till':     r.currentPlan?.endDate ? dayjs(r.currentPlan.endDate).format('DD MMM YYYY') : '',
+        'Days Left':      dl ?? '',
         'Payment Status': r.paidStatus || '',
-        isTrial: r.isTrial ? 'Yes' : 'No',
+        'Amount (₹)':     r.totalAmount || 0,
       }
     })
     const ws = XLSX.utils.json_to_sheet(rows)
     const wb = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(wb, ws, 'Plan Distribution')
     const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' })
-    saveAs(new Blob([buf], { type: 'application/octet-stream' }), `plan-distribution-${dayjs().format('YYYY-MM-DD')}.xlsx`)
+    saveAs(new Blob([buf], { type: 'application/octet-stream' }),
+      `plan-distribution-${dayjs().format('YYYY-MM-DD')}.xlsx`)
+    toast.success('Exported successfully')
   }
 
   /* ── Columns ── */
   const columns = [
-    { title: 'Sr', width: 52, render: (_, __, i) => i + 1, align: 'center' },
+    {
+      title: 'Sr.',
+      width: 56,
+      align: 'center',
+      render: (_, __, i) => (
+        <span className="text-xs text-gray-400 font-medium">{i + 1}</span>
+      ),
+    },
     {
       title: 'Company',
       render: (_, r) => (
-        <div>
-          <p className="font-semibold text-gray-800 text-sm">{tenantName(r)}</p>
-          {r.tenantDetails?.subdomain && <p className="text-xs text-gray-400">{r.tenantDetails.subdomain}</p>}
+        <div className="flex items-center gap-2.5">
+          {r.tenantDetails?.logo ? (
+            <img src={r.tenantDetails.logo} alt=""
+              className="w-8 h-8 rounded-lg object-contain border border-gray-100 flex-shrink-0"
+              onError={e => e.target.style.display = 'none'} />
+          ) : (
+            <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center flex-shrink-0">
+              <span className="text-[10px] font-bold text-blue-600">
+                {tenantName(r).slice(0, 2).toUpperCase()}
+              </span>
+            </div>
+          )}
+          <div>
+            <p className="font-semibold text-gray-800 text-sm leading-tight">{tenantName(r)}</p>
+            {r.tenantDetails?.subdomain && (
+              <p className="text-xs text-gray-400 mt-0.5">{r.tenantDetails.subdomain}</p>
+            )}
+          </div>
         </div>
       ),
     },
-    { title: 'Plan Name', render: (_, r) => r.currentPlan?.name || <span className="text-gray-400">—</span> },
-    { title: 'Billing Cycle', render: (_, r) => r.currentPlan?.billingCycle || '—', width: 110 },
-    { title: 'Status', render: (_, r) => <StatusBadge status={r.status} map={PLAN_STATUS} />, width: 110 },
+    {
+      title: 'Plan',
+      render: (_, r) => r.currentPlan?.name
+        ? <span className="text-sm font-medium text-gray-700">{r.currentPlan.name}</span>
+        : <span className="text-xs text-gray-400">No plan</span>,
+    },
+    {
+      title: 'Billing Cycle',
+      width: 120,
+      align: 'center',
+      render: (_, r) => r.currentPlan?.billingCycle ? (
+        <Tag color={r.currentPlan.billingCycle === 'Yearly' ? 'green' : 'blue'} className="text-xs">
+          {r.currentPlan.billingCycle}
+        </Tag>
+      ) : <span className="text-gray-400 text-xs">—</span>,
+    },
+    {
+      title: 'Status',
+      width: 110,
+      align: 'center',
+      render: (_, r) => {
+        const cfg = SUB_STATUS[r.status] || { label: r.status || '—', color: 'default' }
+        return <Tag color={cfg.color} className="text-xs font-semibold">{cfg.label}</Tag>
+      },
+    },
     {
       title: 'Valid Till',
-      width: 160,
+      width: 170,
       render: (_, r) => {
-        const dl = daysLeft(r.currentPlan?.endDate)
-        const dateStr = r.currentPlan?.endDate ? dayjs(r.currentPlan.endDate).format('DD MMM YYYY') : '—'
-        if (dl === null) return dateStr
-        const warn = dl <= 30 && dl >= 0
+        const dl      = daysLeft(r.currentPlan?.endDate)
+        const dateStr = r.currentPlan?.endDate
+          ? dayjs(r.currentPlan.endDate).format('DD MMM YYYY') : '—'
+        if (dl === null) return <span className="text-gray-400 text-sm">—</span>
         const expired = dl < 0
+        const warn    = dl >= 0 && dl <= 30
         return (
           <div>
-            <p className={`text-sm font-medium ${expired ? 'text-gray-400 line-through' : warn ? 'text-orange-700' : 'text-gray-700'}`}>
+            <p className={`text-sm font-semibold ${expired ? 'text-gray-400' : warn ? 'text-orange-600' : 'text-gray-700'}`}>
               {dateStr}
             </p>
-            <p className={`text-xs mt-0.5 ${expired ? 'text-gray-400' : warn ? 'text-orange-600 font-semibold' : 'text-gray-400'}`}>
-              {expired ? `Expired ${Math.abs(dl)}d ago` : dl === 0 ? 'Expires today!' : `${dl} days left`}
+            <p className={`text-xs mt-0.5 ${expired ? 'text-red-400 font-semibold' : warn ? 'text-orange-500 font-semibold' : 'text-gray-400'}`}>
+              {expired
+                ? `Expired ${Math.abs(dl)}d ago`
+                : dl === 0
+                ? '⚠ Expires today!'
+                : `${dl} days left`}
             </p>
           </div>
         )
       },
-      sorter: (a, b) => {
-        const da = daysLeft(a.currentPlan?.endDate) ?? 9999
-        const db = daysLeft(b.currentPlan?.endDate) ?? 9999
-        return da - db
+      sorter: (a, b) => (daysLeft(a.currentPlan?.endDate) ?? 9999) - (daysLeft(b.currentPlan?.endDate) ?? 9999),
+    },
+    {
+      title: 'Payment',
+      width: 110,
+      align: 'center',
+      render: (_, r) => {
+        const cfg = PAY_STATUS[r.paidStatus] || { label: r.paidStatus || '—', color: 'default' }
+        return <Tag color={cfg.color} className="text-xs font-semibold">{cfg.label}</Tag>
       },
     },
-    { title: 'Payment Status', render: (_, r) => <StatusBadge status={r.paidStatus} map={PAID_STATUS} />, width: 130 },
+    {
+      title: 'Amount',
+      width: 110,
+      align: 'right',
+      render: (_, r) => (
+        <span className="text-sm font-bold text-gray-800">
+          ₹{Number(r.totalAmount || 0).toLocaleString('en-IN')}
+        </span>
+      ),
+    },
   ]
 
   return (
-    <div className="p-5 space-y-5 min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="min-h-screen">
+
+      {/* ── Header ── */}
+      <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-purple-600 rounded-xl flex items-center justify-center">
-            <PieChart className="w-5 h-5 text-white" />
+          <div className="w-10 h-10 bg-[#0c3b73] rounded-xl flex items-center justify-center">
+            <PieChart size={18} className="text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-gray-800">Plan Distribution</h1>
-            <p className="text-xs text-gray-500">Which companies are on which plans</p>
+            <h1 className="text-lg font-bold text-gray-800">Plan Distribution</h1>
+            <p className="text-xs text-gray-400">Which companies are on which subscription plans</p>
           </div>
         </div>
         <div className="flex gap-2">
-          <button onClick={fetchData} className="flex items-center gap-1.5 border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-sm font-medium px-3 py-2 rounded-lg">
-            <RefreshCw size={14} /> Refresh
+          <button onClick={fetchData}
+            className="flex items-center gap-1.5 border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 text-sm font-medium px-3 py-2 rounded-lg transition">
+            <RefreshCw size={13} /> Refresh
           </button>
-          <button onClick={exportExcel} className="flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-3 py-2 rounded-lg">
-            <Download size={14} /> Export Excel
+          <button onClick={exportExcel}
+            className="flex items-center gap-1.5 bg-[#0c3b73] hover:bg-[#0a2f5c] text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+            <Download size={13} /> Export Excel
           </button>
         </div>
       </div>
 
-      {/* Expiry Warning Banner */}
+      {/* ── Expiry Warning ── */}
       {!loading && expiringSoon.length > 0 && (
-        <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" />
+        <div className="bg-orange-50 border border-orange-200 rounded-xl p-3.5 mb-4 flex items-start gap-3">
+          <AlertTriangle size={16} className="text-orange-500 flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-semibold text-orange-800">
-              {expiringSoon.length} {expiringSoon.length === 1 ? 'subscription is' : 'subscriptions are'} expiring within 30 days
+              {expiringSoon.length} subscription{expiringSoon.length > 1 ? 's are' : ' is'} expiring within 30 days
             </p>
             <p className="text-xs text-orange-600 mt-0.5">
-              {expiringSoon.map(r => tenantName(r)).slice(0, 5).join(', ')}{expiringSoon.length > 5 ? ` and ${expiringSoon.length - 5} more…` : ''}
+              {expiringSoon.slice(0, 4).map(r => tenantName(r)).join(', ')}
+              {expiringSoon.length > 4 && ` +${expiringSoon.length - 4} more`}
             </p>
           </div>
         </div>
       )}
 
-      {/* Distribution Tiles */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <Tile label="Total"          count={data.length}            Icon={PieChart}      color="blue"   onClick={() => setTab('All')}       active={tab === 'All'}       />
-        <Tile label="Active"         count={countOf('ACTIVE')}      Icon={CheckCircle}   color="green"  onClick={() => setTab('ACTIVE')}    active={tab === 'ACTIVE'}    />
-        <Tile label="Trial"          count={countOf('TRIAL')}       Icon={Zap}           color="cyan"   onClick={() => setTab('TRIAL')}     active={tab === 'TRIAL'}     />
-        <Tile label="Expired"        count={countOf('EXPIRED')}     Icon={XCircle}       color="gray"   onClick={() => setTab('EXPIRED')}   active={tab === 'EXPIRED'}   />
-        <Tile label="Cancelled"      count={countOf('CANCELLED')}   Icon={XCircle}       color="red"    onClick={() => setTab('All')}       active={false}               />
-        <Tile label="Expiring Soon"  count={expiringSoon.length}    Icon={AlertTriangle} color="orange" onClick={() => setTab('All')}       active={false}               />
+      {/* ── KPI Tiles ── */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
+        <Tile label="Total"         value={data.length}            Icon={Users}         iconBg="bg-blue-50"   iconColor="text-blue-600"   border="border-blue-500"   active={!filterStatus} onClick={() => { setFilterStatus(null); clearFilters() }} />
+        <Tile label="Active"        value={countOf('ACTIVE')}      Icon={CheckCircle}   iconBg="bg-green-50"  iconColor="text-green-600"  border="border-green-500"  active={filterStatus === 'ACTIVE'}    onClick={() => setFilterStatus(filterStatus === 'ACTIVE' ? null : 'ACTIVE')} />
+        <Tile label="Trial"         value={countOf('TRIAL')}       Icon={Zap}           iconBg="bg-cyan-50"   iconColor="text-cyan-600"   border="border-cyan-500"   active={filterStatus === 'TRIAL'}     onClick={() => setFilterStatus(filterStatus === 'TRIAL' ? null : 'TRIAL')} />
+        <Tile label="Expired"       value={countOf('EXPIRED')}     Icon={XCircle}       iconBg="bg-gray-100"  iconColor="text-gray-500"   border="border-gray-400"   active={filterStatus === 'EXPIRED'}   onClick={() => setFilterStatus(filterStatus === 'EXPIRED' ? null : 'EXPIRED')} />
+        <Tile label="Cancelled"     value={countOf('CANCELLED')}   Icon={XCircle}       iconBg="bg-red-50"    iconColor="text-red-500"    border="border-red-400"    active={filterStatus === 'CANCELLED'} onClick={() => setFilterStatus(filterStatus === 'CANCELLED' ? null : 'CANCELLED')} />
+        <Tile label="Expiring Soon" value={expiringSoon.length}    Icon={AlertTriangle} iconBg="bg-orange-50" iconColor="text-orange-500" border="border-orange-400" active={filterExpiry === 'soon'}       onClick={() => setFilterExpiry(filterExpiry === 'soon' ? null : 'soon')} />
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex gap-1 bg-white border border-gray-200 rounded-xl p-1 shadow-sm w-fit">
-        {TABS.map(t => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-              tab === t ? 'bg-blue-600 text-white shadow' : 'text-gray-600 hover:bg-gray-100'
-            }`}
+      {/* ── Filters Bar ── */}
+      <div className="bg-white rounded-xl border border-gray-200 p-3.5 mb-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-1.5 text-sm font-medium text-gray-500">
+            <Filter size={14} /> Filters
+          </div>
+
+          <Select
+            allowClear
+            placeholder="Subscription Status"
+            value={filterStatus}
+            onChange={v => setFilterStatus(v || null)}
+            size="middle"
+            style={{ width: 180 }}
           >
-            {t === 'All' ? `All (${data.length})` : `${t} (${countOf(t)})`}
-          </button>
-        ))}
+            <Option value="ACTIVE">Active</Option>
+            <Option value="TRIAL">Trial</Option>
+            <Option value="EXPIRED">Expired</Option>
+            <Option value="CANCELLED">Cancelled</Option>
+            <Option value="PENDING">Pending</Option>
+          </Select>
+
+          <Select
+            allowClear
+            placeholder="Payment Status"
+            value={filterPayment}
+            onChange={v => setFilterPayment(v || null)}
+            size="middle"
+            style={{ width: 160 }}
+          >
+            <Option value="PAID">Paid</Option>
+            <Option value="UNPAID">Unpaid</Option>
+            <Option value="PENDING">Pending</Option>
+            <Option value="OVERDUE">Overdue</Option>
+          </Select>
+
+          <Select
+            allowClear
+            placeholder="Billing Cycle"
+            value={filterCycle}
+            onChange={v => setFilterCycle(v || null)}
+            size="middle"
+            style={{ width: 150 }}
+          >
+            <Option value="Monthly">Monthly</Option>
+            <Option value="Yearly">Yearly</Option>
+          </Select>
+
+          <Select
+            allowClear
+            placeholder="Validity"
+            value={filterExpiry}
+            onChange={v => setFilterExpiry(v || null)}
+            size="middle"
+            style={{ width: 160 }}
+          >
+            <Option value="soon">Expiring in 30 days</Option>
+            <Option value="expired">Already Expired</Option>
+            <Option value="valid">Valid (30+ days)</Option>
+          </Select>
+
+          {hasFilter && (
+            <button onClick={clearFilters}
+              className="text-xs text-red-500 hover:text-red-700 font-medium flex items-center gap-1 border border-red-200 bg-red-50 px-2.5 py-1.5 rounded-lg">
+              <XCircle size={12} /> Clear Filters
+            </button>
+          )}
+
+          <span className="ml-auto text-xs text-gray-400 font-medium">
+            Showing <span className="text-gray-700 font-bold">{filtered.length}</span> of {data.length} records
+          </span>
+        </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      {/* ── Table ── */}
+      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         <Table
           dataSource={filtered}
           columns={columns}
           rowKey="_id"
           loading={loading}
-          pagination={{ pageSize: 20, showTotal: (t) => `Total ${t} subscriptions`, showSizeChanger: false }}
+          pagination={{
+            pageSize: 10,
+            showTotal: (t) => `Total ${t} subscriptions`,
+            showSizeChanger: true,
+            pageSizeOptions: ['10', '20', '50'],
+          }}
           scroll={{ x: 900 }}
           size="middle"
           rowClassName={(r) => {
             const dl = daysLeft(r.currentPlan?.endDate)
             if (dl !== null && dl >= 0 && dl <= 30 && r.status === 'ACTIVE') return 'bg-orange-50/40'
+            if (r.status === 'EXPIRED') return 'opacity-70'
             return ''
           }}
-          locale={{ emptyText: <Empty description="No subscriptions found" /> }}
+          locale={{ emptyText: (
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description={
+                <span className="text-gray-400">
+                  {hasFilter ? 'No records match the selected filters' : 'No subscriptions found'}
+                </span>
+              }
+            />
+          )}}
         />
       </div>
     </div>
