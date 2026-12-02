@@ -7,11 +7,11 @@
 
 
 import {
-  Loader2, Check, Users, CreditCard, Building2,
+  Loader2, Users, CreditCard, Building2,
   CalendarDays, Hash, CheckCircle, Clock, XCircle,
-  Puzzle, ChevronDown, AlertCircle, Shield,
+  Puzzle, AlertCircle, Shield,
 } from 'lucide-react'
-import { Modal } from 'antd'
+import { Modal, Select as AntSelect } from 'antd'
 import toast from 'react-hot-toast'
 import { getRequest, postRequest } from '../../../Helpers'
 
@@ -72,124 +72,41 @@ const inputStyle = (err) => ({
   fontFamily: FONT,
 })
 
-/* ─── searchable school dropdown ────────────────── */
-const SchoolSelect = ({ value, onChange, options, loading, error }) => {
-  const [open, setOpen] = useState(false)
-  const [q, setQ]       = useState('')
-  const sel      = options.find(o => o.value === value)
-  const filtered = q
-    ? options.filter(o => o.label.toLowerCase().includes(q.toLowerCase()))
-    : options
-
-  return (
-    <div style={{ position:'relative' }}>
-      <button type="button"
-        onClick={() => !loading && setOpen(p => !p)}
-        style={{ width:'100%', height:38, padding:'0 10px', fontSize:13,
-          border:`1.5px solid ${error ? C.red : C.border}`,
-          borderRadius:8, background: C.bg, display:'flex',
-          alignItems:'center', justifyContent:'space-between',
-          cursor: loading ? 'not-allowed' : 'pointer',
-          opacity: loading ? .6 : 1, color: C.textDark,
-          boxSizing:'border-box' }}>
-        {sel ? (
-          <div style={{ display:'flex', alignItems:'center', gap:8, minWidth:0, flex:1 }}>
-            <div style={{ width:22, height:22, borderRadius:5, background: C.brandLight,
-              display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0,
-              overflow:'hidden' }}>
-              {sel.logo ? (
-                <img
-                  src={sel.logo}
-                  alt=""
-                  onError={e => {
-                    e.currentTarget.style.display = 'none'
-                    e.currentTarget.nextSibling.style.display = 'block'
-                  }}
-                  style={{ width:'100%', height:'100%', objectFit:'contain', padding:2 }}
-                />
-              ) : null}
-              <Building2 size={11} color={C.brand} style={{ display: sel.logo ? 'none' : 'block' }} />
-            </div>
-            <span style={{ fontWeight:600, color: C.textDark, overflow:'hidden',
-              textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{sel.label}</span>
-            <span style={{ fontSize:11, color: C.textMuted, marginLeft:'auto',
-              flexShrink:0 }}>{sel.sub}</span>
+/* ─── company dropdown using Ant Design Select ───── */
+const SchoolSelect = ({ value, onChange, options, loading, error }) => (
+  <AntSelect
+    showSearch
+    value={value || undefined}
+    onChange={onChange}
+    loading={loading}
+    placeholder="Select a company"
+    filterOption={(input, option) =>
+      (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+    }
+    status={error ? 'error' : ''}
+    style={{ width: '100%', height: 38 }}
+    optionLabelProp="label"
+    notFoundContent={loading ? 'Loading…' : 'No companies found'}
+  >
+    {options.map(o => (
+      <AntSelect.Option key={o.value} value={o.value} label={o.label}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{
+            width: 22, height: 22, borderRadius: 5, background: C.brandLight,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            flexShrink: 0, overflow: 'hidden',
+          }}>
+            {o.logo
+              ? <img src={o.logo} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', padding: 2 }} />
+              : <Building2 size={11} color={C.brand} />}
           </div>
-        ) : (
-          <span style={{ color: C.textMuted }}>{loading ? 'Loading…' : 'Select a company'}</span>
-        )}
-        {loading
-          ? <Loader2 size={13} color={C.textMuted} style={{ animation:'spin 1s linear infinite', marginLeft:6 }} />
-          : <ChevronDown size={13} color={C.textMuted} style={{ marginLeft:6,
-              transform: open ? 'rotate(180deg)' : 'rotate(0deg)', transition:'transform .15s' }} />}
-      </button>
-
-      {open && !loading && (
-        <>
-          <div style={{ position:'absolute', zIndex:9999, top:'calc(100% + 4px)', left:0,
-            width:'100%', background: C.bg, border:`1.5px solid ${C.border}`,
-            borderRadius:10, boxShadow:'0 8px 30px rgba(0,0,0,.12)', overflow:'hidden' }}>
-            <div style={{ padding:8, borderBottom:`1px solid ${C.border}` }}>
-              <input autoFocus type="text" value={q}
-                onChange={e => setQ(e.target.value)}
-                placeholder="Search company name…"
-                style={{ width:'100%', height:32, padding:'0 10px', fontSize:12,
-                  border:`1.5px solid ${C.border}`, borderRadius:6,
-                  background: C.bgSoft, color: C.textDark, outline:'none',
-                  boxSizing:'border-box' }} />
-            </div>
-            <div style={{ maxHeight:176, overflowY:'auto' }}>
-              {filtered.length === 0
-                ? <div style={{ padding:'16px 0', textAlign:'center', fontSize:12, color: C.textMuted }}>No results</div>
-                : filtered.map(o => (
-                  <div key={o.value}
-                    onClick={() => { onChange(o.value); setOpen(false); setQ('') }}
-                    style={{ display:'flex', alignItems:'center', justifyContent:'space-between',
-                      padding:'8px 12px', cursor:'pointer',
-                      background: value === o.value ? C.brandLight : 'transparent' }}
-                    onMouseEnter={e => { if(value !== o.value) e.currentTarget.style.background = C.bgSoft }}
-                    onMouseLeave={e => { if(value !== o.value) e.currentTarget.style.background = 'transparent' }}>
-                    <div style={{ display:'flex', alignItems:'center', gap:8, minWidth:0 }}>
-                      <div style={{ width:26, height:26, borderRadius:6, flexShrink:0,
-                        display:'flex', alignItems:'center', justifyContent:'center',
-                        background: value === o.value ? C.brand : C.bgMuted,
-                        overflow:'hidden' }}>
-                        {o.logo ? (
-                          <img
-                            src={o.logo}
-                            alt=""
-                            onError={e => {
-                              e.currentTarget.style.display = 'none'
-                              e.currentTarget.nextSibling.style.display = 'flex'
-                            }}
-                            style={{ width:'100%', height:'100%', objectFit:'contain', padding:2 }}
-                          />
-                        ) : null}
-                        <Building2
-                          size={12}
-                          color={value === o.value ? '#fff' : C.textMuted}
-                          style={{ display: o.logo ? 'none' : 'block' }}
-                        />
-                      </div>
-                      <div style={{ minWidth:0 }}>
-                        <div style={{ fontSize:13, fontWeight:600,
-                          color: value === o.value ? C.brand : C.textDark,
-                          overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{o.label}</div>
-                        <div style={{ fontSize:10, color: C.textMuted }}>{o.sub}</div>
-                      </div>
-                    </div>
-                    {value === o.value && <Check size={13} color={C.brand} strokeWidth={2.5} />}
-                  </div>
-                ))}
-            </div>
-          </div>
-          <div style={{ position:'fixed', inset:0, zIndex:9998 }}
-            onClick={() => { setOpen(false); setQ('') }} />
-        </>
-      )}
-    </div>
-  )
-}
+          <span style={{ fontWeight: 600, color: C.textDark }}>{o.label}</span>
+          <span style={{ fontSize: 11, color: C.textMuted, marginLeft: 'auto' }}>{o.sub}</span>
+        </div>
+      </AntSelect.Option>
+    ))}
+  </AntSelect>
+)
 
 /* ─── plan card ──────────────────────────────────── */
 const PlanCard = ({ plan, selected, onSelect }) => {
