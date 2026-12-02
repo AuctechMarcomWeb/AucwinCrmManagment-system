@@ -188,6 +188,16 @@ const SubscriptionListing = () => {
         ),
     },
     {
+      title: 'Software',
+      dataIndex: 'software',
+      align: 'center',
+      render: (sw) => {
+        const map = { crm: ['blue','CRM'], hr: ['green','HR'], school: ['orange','School'], all: ['default','All'] }
+        const [color, label] = map[sw] || ['default', sw || 'All']
+        return <Tag color={color}>{label}</Tag>
+      },
+    },
+    {
       title: 'Price',
       dataIndex: 'price',
       align: 'center',

@@ -538,6 +538,14 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null,
         if (n != null) { setCount(String(n)); setCountSrc('auto') }
         else           { setCount('');        setCountSrc(null) }
         setErrors(p => ({ ...p, studentCount: undefined }))
+        // when company changes, refetch plans filtered by company software
+        const sw = d?.software || preSelectedCompany?.software || null
+        setLP(true)
+        const planUrl = sw ? `subscriptionPlan?software=${sw}` : 'subscriptionPlan'
+        getRequest(planUrl)
+          .then(r2 => setPlans(r2?.data?.data?.plans || []))
+          .catch(() => toast.error('Failed to load plans'))
+          .finally(() => setLP(false))
       })
       .catch(() => { setCount(''); setCountSrc(null) })
       .finally(() => setLC(false))
@@ -558,7 +566,10 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null,
       .catch(() => toast.error('Failed to load companies'))
       .finally(() => setLS(false))
     setLP(true)
-    getRequest('subscriptionPlan')
+    // if company already known, fetch software-specific plans
+    const sw = preSelectedCompany?.software || null
+    const planUrl = sw ? `subscriptionPlan?software=${sw}` : 'subscriptionPlan'
+    getRequest(planUrl)
       .then(r => setPlans(r?.data?.data?.plans || []))
       .catch(() => toast.error('Failed to load plans'))
       .finally(() => setLP(false))

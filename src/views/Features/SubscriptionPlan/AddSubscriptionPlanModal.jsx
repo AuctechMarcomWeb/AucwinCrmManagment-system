@@ -8,6 +8,13 @@ const { Option } = Select
 
 const BILLING_CYCLES = ['Monthly', 'Yearly']
 
+const SOFTWARE_OPTIONS = [
+  { value: 'all',    label: 'All Software' },
+  { value: 'crm',    label: 'CRM' },
+  { value: 'hr',     label: 'HR' },
+  { value: 'school', label: 'School' },
+]
+
 const PLAN_TYPES = [
   { value: 'Plan',  label: 'Subscription Plan' },
   { value: 'Addon', label: 'Add-on' },
@@ -18,6 +25,7 @@ const EMPTY_FORM = {
   name: '',
   description: '',
   planType: 'Plan',
+  software: 'all',
   billingCycle: 'Monthly',
   price: '',
   features: [''],
@@ -38,6 +46,7 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
         name:         editData.name || '',
         description:  editData.description || '',
         planType:     editData.planType || 'Plan',
+        software:     editData.software || 'all',
         billingCycle: editData.billingCycle || 'Monthly',
         price:        editData.price !== undefined ? String(editData.price) : '',
         features:     editData.features?.length ? editData.features : [''],
@@ -88,6 +97,7 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
       const payload = {
         name: form.name.trim(),
         ...(isEdit ? {} : { planType: form.planType }),
+        software:     form.software || 'all',
         price:        Number(form.price) || 0,
         studentLimit: Number(form.studentLimit) || 0,
         billingCycle: form.billingCycle,
@@ -159,6 +169,24 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
             ))}
           </Select>
           {isEdit && <LockedNote text="Plan type cannot be changed after creation" />}
+        </Field>
+
+        {/* ── Software ── */}
+        <Field label={<RequiredLabel label="Software" />} error={errors.software}>
+          <Select
+            value={form.software}
+            onChange={(v) => set('software', v)}
+            className="w-full"
+            status={errors.software ? 'error' : ''}
+          >
+            {SOFTWARE_OPTIONS.map(({ value, label }) => (
+              <Option key={value} value={value}>{label}</Option>
+            ))}
+          </Select>
+          <p className="text-[11px] text-gray-400 mt-0.5">
+            This plan will only appear for companies using the selected software.
+            Choose <strong>All Software</strong> to show for everyone.
+          </p>
         </Field>
 
         {/* ── Plan Name ── */}
