@@ -114,15 +114,6 @@ const SubscriptionListing = () => {
       ),
     },
     {
-      title: 'User Limit',
-      dataIndex: 'studentLimit',
-      align: 'center',
-      render: (val) =>
-        val != null ? (
-          <span className="text-sm text-gray-700 font-medium">{val.toLocaleString('en-IN')}</span>
-        ) : <span className="text-gray-400 text-xs">—</span>,
-    },
-    {
       title: 'Trial Days',
       dataIndex: 'trialDays',
       align: 'center',

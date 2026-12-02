@@ -189,7 +189,6 @@ const SummaryPanel = ({ school, plan, billingMonth, paidStatus }) => {
   const rows = [
     ['Plan',          plan.name],
     ['Billing Cycle', plan.billingCycle],
-    ['User Limit',    planLimit > 0 ? planLimit.toLocaleString('en-IN') : 'Unlimited'],
     ['Billing Month', billingMonth || '—'],
     ['Payment',       paidStatus],
   ]
