@@ -9,10 +9,8 @@ const { Option } = Select
 const BILLING_CYCLES = ['Monthly', 'Yearly']
 
 const SOFTWARE_OPTIONS = [
-  { value: 'all',    label: 'All Software' },
-  { value: 'crm',    label: 'CRM' },
-  { value: 'hr',     label: 'HR' },
-  { value: 'school', label: 'School' },
+  { value: 'all', label: 'All Software' },
+  { value: 'crm', label: 'CRM' },
 ]
 
 const PLAN_TYPES = [
