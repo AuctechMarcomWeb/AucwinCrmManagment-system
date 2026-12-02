@@ -13,16 +13,9 @@ const SOFTWARE_OPTIONS = [
   { value: 'crm', label: 'CRM' },
 ]
 
-const PLAN_TYPES = [
-  { value: 'Plan',  label: 'Subscription Plan' },
-  { value: 'Addon', label: 'Add-on' },
-]
-
-
 const EMPTY_FORM = {
   name: '',
   description: '',
-  planType: 'Plan',
   software: 'all',
   billingCycle: 'Monthly',
   price: '',
@@ -31,7 +24,7 @@ const EMPTY_FORM = {
   trialDays: '',
 }
 
-const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh }) => {
+const SubscriptionModal = ({ open, onClose, editData, refresh }) => {
   const isEdit = !!editData
 
   const [form, setForm]     = useState(EMPTY_FORM)
@@ -43,7 +36,6 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
       setForm({
         name:         editData.name || '',
         description:  editData.description || '',
-        planType:     editData.planType || 'Plan',
         software:     editData.software || 'all',
         billingCycle: editData.billingCycle || 'Monthly',
         price:        editData.price !== undefined ? String(editData.price) : '',
@@ -52,7 +44,7 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
         trialDays:    editData.trialDays !== undefined ? String(editData.trialDays) : '',
       })
     } else {
-      setForm({ ...EMPTY_FORM, planType })
+      setForm({ ...EMPTY_FORM })
     }
     setErrors({})
   }, [editData, open])
@@ -68,8 +60,7 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
 
   const validate = () => {
     const e = {}
-    if (!form.planType)    e.planType = 'Plan type is required'
-    if (!form.name.trim()) e.name     = 'Name is required'
+    if (!form.name.trim()) e.name = 'Name is required'
     if (form.price === '' || form.price === null)
       e.price = 'Price is required'
     else if (isNaN(Number(form.price)) || Number(form.price) < 0)
@@ -93,8 +84,8 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
     setLoading(true)
     try {
       const payload = {
-        name: form.name.trim(),
-        ...(isEdit ? {} : { planType: form.planType }),
+        name:         form.name.trim(),
+        planType:     'Plan',
         software:     form.software || 'all',
         price:        Number(form.price) || 0,
         studentLimit: Number(form.studentLimit) || 0,
@@ -105,10 +96,10 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
       }
       if (isEdit) {
         await putRequest({ url: `subscriptionPlan/${editData._id}`, cred: payload })
-        toast.success(`${form.planType === 'Addon' ? 'Add-on' : 'Plan'} updated successfully`)
+        toast.success('Plan updated successfully')
       } else {
         await postRequest({ url: 'subscriptionPlan', cred: payload })
-        toast.success(`${form.planType === 'Addon' ? 'Add-on' : 'Plan'} created successfully`)
+        toast.success('Plan created successfully')
       }
       refresh()
       onClose()
@@ -118,8 +109,6 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
       setLoading(false)
     }
   }
-
-  const entityLabel = form.planType === 'Addon' ? 'Add-on' : 'Plan'
 
   return (
     <Modal
@@ -136,13 +125,11 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
             background: '#0c3b73',
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
           }}>
-            <span style={{ color: '#fff', fontSize: 16 }}>
-              {form.planType === 'Addon' ? '＋' : '📋'}
-            </span>
+            <span style={{ color: '#fff', fontSize: 16 }}>📋</span>
           </div>
           <div>
             <p className="text-sm font-semibold text-gray-800 leading-tight m-0">
-              {isEdit ? `Edit ${entityLabel}` : `Create ${entityLabel}`}
+              {isEdit ? 'Edit Plan' : 'Create Plan'}
             </p>
             <p className="text-xs text-gray-400 font-normal mt-0.5 m-0">
               {isEdit ? 'Update the details below' : 'Fill in all required fields to create a new plan'}
@@ -152,22 +139,6 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
       }
     >
       <div className="max-h-[72vh] overflow-y-auto px-1 py-3 space-y-4">
-
-        {/* ── Plan Type ── */}
-        <Field label={<RequiredLabel label="Plan Type" />} error={errors.planType}>
-          <Select
-            value={form.planType}
-            onChange={(v) => set('planType', v)}
-            className="w-full"
-            status={errors.planType ? 'error' : ''}
-            disabled={isEdit}
-          >
-            {PLAN_TYPES.map(({ value, label }) => (
-              <Option key={value} value={value}>{label}</Option>
-            ))}
-          </Select>
-          {isEdit && <LockedNote text="Plan type cannot be changed after creation" />}
-        </Field>
 
         {/* ── Software ── */}
         <Field label={<RequiredLabel label="Software" />} error={errors.software}>
@@ -188,11 +159,11 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
         </Field>
 
         {/* ── Plan Name ── */}
-        <Field label={<RequiredLabel label={`${entityLabel} Name`} />} error={errors.name}>
+        <Field label={<RequiredLabel label="Plan Name" />} error={errors.name}>
           <input
             value={form.name}
             onChange={(e) => set('name', e.target.value)}
-            placeholder={form.planType === 'Addon' ? 'e.g. 50 Users Add-on' : 'e.g. Pro Plan'}
+            placeholder="e.g. Pro Plan"
             className={inputCls(errors.name)}
           />
         </Field>
@@ -246,40 +217,38 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
             type="number"
             value={form.studentLimit}
             onChange={(e) => set('studentLimit', e.target.value)}
-            placeholder={form.planType === 'Addon' ? 'e.g. 50' : 'e.g. 350'}
+            placeholder="e.g. 350"
             min={1}
             className={inputCls(errors.studentLimit)}
           />
         </Field>
 
-        {/* ── Trial Days (Plans only) ── */}
-        {form.planType === 'Plan' && (
-          <Field
-            label={
-              <span>Trial Days <span className="text-[10px] font-normal text-gray-400">(0 = no trial)</span></span>
-            }
-            error={errors.trialDays}
-          >
-            <input
-              type="number"
-              value={form.trialDays}
-              onChange={(e) => set('trialDays', e.target.value)}
-              placeholder="e.g. 30"
-              min={0}
-              className={inputCls(errors.trialDays)}
-            />
-            {Number(form.trialDays) > 0 && Number(form.studentLimit) > 0 && (
-              <InfoBox color="amber">
-                <strong>Free Trial:</strong> New schools will get <strong>{form.trialDays} days</strong> free trial with a limit of <strong>{Number(form.studentLimit).toLocaleString('en-IN')} users</strong>.
-              </InfoBox>
-            )}
-            {Number(form.trialDays) > 0 && !Number(form.studentLimit) && (
-              <InfoBox color="red">
-                <strong>Note:</strong> Please set a User Limit for the trial period (e.g. 350), otherwise the default of 350 will be applied.
-              </InfoBox>
-            )}
-          </Field>
-        )}
+        {/* ── Trial Days ── */}
+        <Field
+          label={
+            <span>Trial Days <span className="text-[10px] font-normal text-gray-400">(0 = no trial)</span></span>
+          }
+          error={errors.trialDays}
+        >
+          <input
+            type="number"
+            value={form.trialDays}
+            onChange={(e) => set('trialDays', e.target.value)}
+            placeholder="e.g. 30"
+            min={0}
+            className={inputCls(errors.trialDays)}
+          />
+          {Number(form.trialDays) > 0 && Number(form.studentLimit) > 0 && (
+            <InfoBox color="amber">
+              <strong>Free Trial:</strong> New schools will get <strong>{form.trialDays} days</strong> free trial with a limit of <strong>{Number(form.studentLimit).toLocaleString('en-IN')} users</strong>.
+            </InfoBox>
+          )}
+          {Number(form.trialDays) > 0 && !Number(form.studentLimit) && (
+            <InfoBox color="red">
+              <strong>Note:</strong> Please set a User Limit for the trial period (e.g. 350), otherwise the default of 350 will be applied.
+            </InfoBox>
+          )}
+        </Field>
 
         {/* ── Features ── */}
         <div className="flex flex-col gap-1.5">
@@ -337,7 +306,7 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
           {loading && <Loader2 size={14} className="animate-spin" />}
           {loading
             ? (isEdit ? 'Updating...' : 'Creating...')
-            : (isEdit ? `Update ${entityLabel}` : `Create ${entityLabel}`)}
+            : (isEdit ? 'Update Plan' : 'Create Plan')}
         </button>
       </div>
     </Modal>
@@ -347,10 +316,6 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
 /* ── Sub-components ── */
 const RequiredLabel = ({ label }) => (
   <>{label} <span className="text-red-500">*</span></>
-)
-
-const LockedNote = ({ text }) => (
-  <p className="text-xs text-gray-400 mt-0.5">{text}</p>
 )
 
 const INFO_STYLES = {

@@ -33,7 +33,7 @@ const SubscriptionHistoryFilters = ({
   const handleApply = () => onApply({ ...draft })
 
   const handleClear = () => {
-    const reset = { tenantId: null, status: null, billingCycle: null, planType: null, paidStatus: null }
+    const reset = { tenantId: null, status: null, billingCycle: null, paidStatus: null }
     setDraft(reset)
     setSearchText('')
     onClear()
@@ -158,21 +158,6 @@ const SubscriptionHistoryFilters = ({
             {Object.keys(CYCLE_COLORS).map((c) => (
               <Option key={c} value={c}>{c}</Option>
             ))}
-          </Select>
-        </div>
-
-        {/* Plan Type */}
-        <div className="flex flex-col w-full sm:w-[140px]">
-          <label className="text-xs font-medium text-gray-600 mb-1">Plan Type</label>
-          <Select
-            allowClear
-            placeholder="Plan / Addon"
-            value={draft.planType}
-            onChange={(v) => set('planType', v)}
-            size="middle"
-          >
-            <Option value="Plan">Plan</Option>
-            <Option value="Addon">Addon</Option>
           </Select>
         </div>
 
