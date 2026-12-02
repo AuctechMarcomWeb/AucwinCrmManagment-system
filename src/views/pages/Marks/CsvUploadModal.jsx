@@ -1,4 +1,4 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 import { Modal } from 'antd'
 import { useContext, useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -16,13 +16,13 @@ const CsvUploadModal = ({ open, onClose, setUpdateStatus, userRole = 'admin', te
   const [streamList, setStreamList] = useState([])
   const [examList, setExamList] = useState([])
   const [subjectList, setSubjectList] = useState([])
-  const [studentList, setStudentList] = useState([])
+  const [userList, setUserList] = useState([])
   const [sel, setSel] = useState({ classId: '', sectionId: '', streamId: '', examListId: '' })
 
   const [fileName, setFileName] = useState('')
   const [preview, setPreview] = useState([])
   const [parseErrors, setParseErrors] = useState([])
-  const [expandedStudent, setExpandedStudent] = useState(null)
+  const [expandedUser, setExpandedUser] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [downloading, setDownloading] = useState(false)
   const [generatingDummy, setGeneratingDummy] = useState(false)
@@ -44,10 +44,10 @@ const CsvUploadModal = ({ open, onClose, setUpdateStatus, userRole = 'admin', te
   }, [isTeacher, teacherData, open])
 
   useEffect(() => {
-    if (!sel.classId) { setSectionList([]); setStreamList([]); setExamList([]); setSubjectList([]); setStudentList([]); return }
+    if (!sel.classId) { setSectionList([]); setStreamList([]); setExamList([]); setSubjectList([]); setUserList([]); return }
     getRequest(`sections?classId=${sel.classId}&isPagination=false`).then((res) => setSectionList(res?.data?.data?.sections || [])).catch(() => {})
     getRequest(`examsList?classId=${sel.classId}&isActive=true&isPagination=false`).then((res) => setExamList(res?.data?.data?.examLists || [])).catch(() => {})
-    getRequest(`studentEnrollment?currentClass=${sel.classId}&isPagination=false`).then((res) => setStudentList(res?.data?.data?.students || [])).catch(() => {})
+    getRequest(`userEnrollment?currentClass=${sel.classId}&isPagination=false`).then((res) => setUserList(res?.data?.data?.users || [])).catch(() => {})
     if (isStreamRequired) {
       getRequest(`streams?classId=${sel.classId}&isPagination=false`).then((res) => setStreamList(res?.data?.data?.streams || [])).catch(() => {})
     } else { setStreamList([]) }
@@ -74,10 +74,10 @@ const CsvUploadModal = ({ open, onClose, setUpdateStatus, userRole = 'admin', te
     if (fileRef.current) fileRef.current.value = ''
   }
 
-  const getStudentKey = (student, index) => String(student.rollNumber ?? '').trim() || `__idx_${index}`
-  const getFilteredStudents = () => sel.sectionId ? studentList.filter((s) => s.currentSection?._id === sel.sectionId) : studentList
+  const getUserKey = (user, index) => String(user.rollNumber ?? '').trim() || `__idx_${index}`
+  const getFilteredUsers = () => sel.sectionId ? userList.filter((s) => s.currentSection?._id === sel.sectionId) : userList
 
-  const buildAndDownloadXLSX = (students, marksMapByStudent, filename, maxMarks = 100) => {
+  const buildAndDownloadXLSX = (users, marksMapByUser, filename, maxMarks = 100) => {
     const subjectNames = subjectList.map((s) => s.name)
     const examName = examList.find((e) => e._id === sel.examListId)?.examMaster?.examName || ''
     const className = classList.find((c) => c._id === sel.classId)?.name || ''
@@ -95,28 +95,28 @@ const CsvUploadModal = ({ open, onClose, setUpdateStatus, userRole = 'admin', te
     const bdr = { top: { style: 'thin', color: { rgb: 'CCCCCC' } }, bottom: { style: 'thin', color: { rgb: 'CCCCCC' } }, left: { style: 'thin', color: { rgb: 'CCCCCC' } }, right: { style: 'thin', color: { rgb: 'CCCCCC' } } }
     S(C(0,0), 'MARKS SHEET', { font: { bold: true, sz: 18, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: DARK } }, alignment: center })
     for (let c = 1; c < totalCols; c++) S(C(0,c), '', { fill: { fgColor: { rgb: DARK } } })
-    const meta = [`Class: ${className}`, `Section: ${sectionName}`, `Exam: ${examName}`, `Session: ${sessionName}`, `Date: ${new Date().toLocaleDateString('en-IN')}`, `Students: ${students.length}`]
+    const meta = [`Class: ${className}`, `Section: ${sectionName}`, `Exam: ${examName}`, `Session: ${sessionName}`, `Date: ${new Date().toLocaleDateString('en-IN')}`, `Users: ${users.length}`]
     for (let c = 0; c < totalCols; c++) { const txt = c % 2 === 0 && meta[c / 2] ? meta[c / 2] : ''; S(C(1,c), txt, { font: { bold: !!txt, sz: 10, color: { rgb: DARK } }, fill: { fgColor: { rgb: LIGHT } }, alignment: left }) }
     for (let c = 0; c < totalCols; c++) S(C(2,c), '', {})
-    const hdrs = ['S.No.', 'Roll No.', 'Student Name', 'Section', ...subjectNames, 'Total Obtained', 'Max Marks', 'Percentage', 'Result']
+    const hdrs = ['S.No.', 'Roll No.', 'User Name', 'Section', ...subjectNames, 'Total Obtained', 'Max Marks', 'Percentage', 'Result']
     hdrs.forEach((h, c) => S(C(3,c), h, { font: { bold: true, sz: 11, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: c >= 4 && c < 4 + subjectNames.length ? MED : DARK } }, alignment: center, border: bdr }))
     const hint = ['', '', '↓ Do not edit', '', ...subjectNames.map(() => `Max: ${maxMarks}`), '', `${maxMarks} × each`, '', '']
     hint.forEach((h, c) => S(C(4,c), h, { font: { italic: true, sz: 9, color: { rgb: '888888' } }, fill: { fgColor: { rgb: HINT } }, alignment: center }))
-    students.forEach((student, idx) => {
+    users.forEach((user, idx) => {
       const r = 5 + idx; const bg = idx % 2 === 1 ? ALT : 'FFFFFF'
-      const fullName = [student.firstName, student.middleName, student.lastName].filter(Boolean).join(' ')
-      const secName = student.currentSection?.name || sectionName
-      const marks = marksMapByStudent[student._id] || {}
+      const fullName = [user.firstName, user.middleName, user.lastName].filter(Boolean).join(' ')
+      const secName = user.currentSection?.name || sectionName
+      const marks = marksMapByUser[user._id] || {}
       const subMarks = subjectNames.map((n) => { const v = marks[n.toLowerCase().trim()]; return v !== undefined ? v : '' })
       const filled = subMarks.filter((v) => v !== '')
       const totalObt = filled.reduce((a, b) => a + Number(b), 0); const totalMax = filled.length * maxMarks
       const pct = totalMax > 0 ? ((totalObt / totalMax) * 100).toFixed(1) : ''; const result = pct !== '' ? (Number(pct) >= 33 ? 'PASS' : 'FAIL') : ''
-      const row = [idx + 1, student.rollNumber || getStudentKey(student, idx), fullName, secName, ...subMarks, filled.length ? totalObt : '', filled.length ? totalMax : '', pct !== '' ? `${pct}%` : '', result]
+      const row = [idx + 1, user.rollNumber || getUserKey(user, idx), fullName, secName, ...subMarks, filled.length ? totalObt : '', filled.length ? totalMax : '', pct !== '' ? `${pct}%` : '', result]
       row.forEach((val, c) => { const isRes = c === row.length - 1; const cellBg = isRes ? (result === 'PASS' ? PASS : result === 'FAIL' ? FAIL : bg) : bg; S(C(r,c), val === '' ? '' : val, { font: { sz: 10, bold: isRes && !!result }, fill: { fgColor: { rgb: cellBg } }, alignment: c === 2 ? left : center, border: bdr }) })
     })
     ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: totalCols - 1 } }]
-    ws['!ref'] = `A1:${lastCol}${6 + students.length}`
-    ws['!rows'] = [{ hpt: 38 }, { hpt: 20 }, { hpt: 5 }, { hpt: 24 }, { hpt: 16 }, ...students.map(() => ({ hpt: 20 }))]
+    ws['!ref'] = `A1:${lastCol}${6 + users.length}`
+    ws['!rows'] = [{ hpt: 38 }, { hpt: 20 }, { hpt: 5 }, { hpt: 24 }, { hpt: 16 }, ...users.map(() => ({ hpt: 20 }))]
     XLSX.utils.book_append_sheet(wb, ws, 'Marks Sheet'); XLSX.writeFile(wb, filename)
   }
 
@@ -124,15 +124,15 @@ const CsvUploadModal = ({ open, onClose, setUpdateStatus, userRole = 'admin', te
     if (!sel.classId) { toast.error('Select a class first'); return }
     if (!sel.examListId) { toast.error('Select an exam first'); return }
     if (!subjectList.length) { toast.error('No subjects found'); return }
-    if (!studentList.length) { toast.error('No students found'); return }
+    if (!userList.length) { toast.error('No users found'); return }
     setGeneratingDummy(true)
     try {
-      const students = getFilteredStudents()
-      if (!students.length) { toast.error('No students in selected section'); return }
+      const users = getFilteredUsers()
+      if (!users.length) { toast.error('No users in selected section'); return }
       const marksMap = {}
-      students.forEach((s) => { marksMap[s._id] = {}; subjectList.forEach((sub) => { marksMap[s._id][sub.name.toLowerCase().trim()] = Math.floor(Math.random() * 36) + 60 }) })
-      buildAndDownloadXLSX(students, marksMap, `dummy_marks_${Date.now()}.xlsx`)
-      toast.success(`Dummy sheet downloaded for ${students.length} student(s)`)
+      users.forEach((s) => { marksMap[s._id] = {}; subjectList.forEach((sub) => { marksMap[s._id][sub.name.toLowerCase().trim()] = Math.floor(Math.random() * 36) + 60 }) })
+      buildAndDownloadXLSX(users, marksMap, `dummy_marks_${Date.now()}.xlsx`)
+      toast.success(`Dummy sheet downloaded for ${users.length} user(s)`)
     } catch (e) { console.error(e); toast.error('Failed to generate') }
     finally { setGeneratingDummy(false) }
   }
@@ -141,21 +141,21 @@ const CsvUploadModal = ({ open, onClose, setUpdateStatus, userRole = 'admin', te
     if (!sel.classId) { toast.error('Select a class first'); return }
     if (!sel.examListId) { toast.error('Select an exam first'); return }
     if (!subjectList.length) { toast.error('No subjects found'); return }
-    if (!studentList.length) { toast.error('No students found'); return }
+    if (!userList.length) { toast.error('No users found'); return }
     setDownloading(true)
     try {
-      const students = getFilteredStudents()
-      if (!students.length) { toast.error('No students found'); return }
+      const users = getFilteredUsers()
+      if (!users.length) { toast.error('No users found'); return }
       const marksMap = {}
-      for (const student of students) {
-        marksMap[student._id] = {}
+      for (const user of users) {
+        marksMap[user._id] = {}
         try {
-          const mRes = await getRequest(`marks?studentId=${student._id}&examListId=${sel.examListId}&sessionId=${currentSession._id}&isPagination=false`)
+          const mRes = await getRequest(`marks?userId=${user._id}&examListId=${sel.examListId}&sessionId=${currentSession._id}&isPagination=false`)
           const ms = mRes?.data?.data?.marksheets?.[0]
-          if (ms) ms.subjects.forEach((s) => { marksMap[student._id][s.subjectName?.toLowerCase().trim()] = s.marksObtained })
+          if (ms) ms.subjects.forEach((s) => { marksMap[user._id][s.subjectName?.toLowerCase().trim()] = s.marksObtained })
         } catch { /* no marks yet */ }
       }
-      buildAndDownloadXLSX(students, marksMap, `marks_template_${Date.now()}.xlsx`)
+      buildAndDownloadXLSX(users, marksMap, `marks_template_${Date.now()}.xlsx`)
       toast.success('Template downloaded. Fill subject columns then upload.')
     } catch (e) { console.error(e); toast.error('Failed to download') }
     finally { setDownloading(false) }
@@ -165,22 +165,22 @@ const CsvUploadModal = ({ open, onClose, setUpdateStatus, userRole = 'admin', te
     let headerRowIdx = -1
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i].map((c) => String(c).toLowerCase().trim())
-      if (r.includes('student name') || r.includes('roll no.')) { headerRowIdx = i; break }
+      if (r.includes('user name') || r.includes('roll no.')) { headerRowIdx = i; break }
     }
     if (headerRowIdx === -1) return { data: [], errors: ['Header row not found. Use the downloaded template.'] }
     const rawHeaders = rows[headerRowIdx].map((c) => String(c).trim())
     const headers = rawHeaders.map((h) => h.toLowerCase().trim())
     const rollIdx = headers.findIndex((h) => ['roll no.', 'roll no', 'rollno.'].includes(h))
-    const nameIdx = headers.findIndex((h) => h === 'student name')
+    const nameIdx = headers.findIndex((h) => h === 'user name')
     const maxIdx  = headers.findIndex((h) => h.includes('max marks'))
     const skipIdxs = new Set([rollIdx, nameIdx, maxIdx, headers.findIndex((h) => h === 's.no.'), headers.findIndex((h) => h === 'section'), headers.findIndex((h) => h === 'total obtained'), headers.findIndex((h) => h === 'percentage'), headers.findIndex((h) => h === 'result')])
     const subjectCols = rawHeaders.map((h, i) => ({ name: h, i })).filter(({ i }) => i >= 0 && !skipIdxs.has(i) && rawHeaders[i] !== '')
     if (!subjectCols.length) return { data: [], errors: ['No subject columns found. Use the downloaded template.'] }
     const rollMap = {}
-    studentList.forEach((s, idx) => { const roll = String(s.rollNumber ?? '').trim(); if (roll) rollMap[roll] = s; rollMap[`__idx_${idx}`] = s })
+    userList.forEach((s, idx) => { const roll = String(s.rollNumber ?? '').trim(); if (roll) rollMap[roll] = s; rollMap[`__idx_${idx}`] = s })
     const nameMap = {}
-    studentList.forEach((s) => { const fn = [s.firstName, s.middleName, s.lastName].filter(Boolean).join(' ').toLowerCase().trim(); if (fn) nameMap[fn] = s })
-    const studentMap = {}; const errors = []
+    userList.forEach((s) => { const fn = [s.firstName, s.middleName, s.lastName].filter(Boolean).join(' ').toLowerCase().trim(); if (fn) nameMap[fn] = s })
+    const userMap = {}; const errors = []
     const dataRows = rows.slice(headerRowIdx + 1).filter((r) => { const first = String(r[0] || '').trim(); return first !== '' && !first.includes('↓') })
     dataRows.forEach((row, i) => {
       const rowNum = headerRowIdx + i + 3
@@ -188,7 +188,7 @@ const CsvUploadModal = ({ open, onClose, setUpdateStatus, userRole = 'admin', te
       const maxMarks = maxIdx >= 0 ? Number(row[maxIdx]) || 100 : 100
       let matched = rollRaw ? rollMap[rollRaw] : null
       if (!matched && nameRaw) matched = nameMap[nameRaw.toLowerCase().trim()]
-      if (!matched) { errors.push(`Row ${rowNum}: Student "${rollRaw || nameRaw || '?'}" not found`); return }
+      if (!matched) { errors.push(`Row ${rowNum}: User "${rollRaw || nameRaw || '?'}" not found`); return }
       const subjects = []
       subjectCols.forEach(({ name, i: colIdx }) => {
         const val = String(row[colIdx] ?? '').trim(); if (val === '') return
@@ -200,15 +200,15 @@ const CsvUploadModal = ({ open, onClose, setUpdateStatus, userRole = 'admin', te
       })
       if (!subjects.length) return
       const key = String(matched._id)
-      if (!studentMap[key]) { const fullName = [matched.firstName, matched.middleName, matched.lastName].filter(Boolean).join(' '); studentMap[key] = { studentId: matched._id, rollNumber: matched.rollNumber || rollRaw || '', studentName: fullName, subjects: [] } }
-      studentMap[key].subjects.push(...subjects)
+      if (!userMap[key]) { const fullName = [matched.firstName, matched.middleName, matched.lastName].filter(Boolean).join(' '); userMap[key] = { userId: matched._id, rollNumber: matched.rollNumber || rollRaw || '', userName: fullName, subjects: [] } }
+      userMap[key].subjects.push(...subjects)
     })
-    return { data: Object.values(studentMap), errors }
+    return { data: Object.values(userMap), errors }
   }
 
   const handleFileChange = (e) => {
     const file = e.target.files[0]; if (!file) return
-    setFileName(file.name); setPreview([]); setParseErrors([]); setExpandedStudent(null)
+    setFileName(file.name); setPreview([]); setParseErrors([]); setExpandedUser(null)
     const reader = new FileReader()
     reader.onload = (ev) => {
       try {
@@ -226,23 +226,23 @@ const CsvUploadModal = ({ open, onClose, setUpdateStatus, userRole = 'admin', te
     if (!preview.length) { toast.error('No valid data to submit'); return }
     if (!sel.classId || !sel.examListId) { toast.error('Class and Exam are required'); return }
     setSubmitting(true); let successCount = 0; let failCount = 0
-    for (const student of preview) {
+    for (const user of preview) {
       try {
-        const subjects = student.subjects.map((s) => { const found = subjectList.find((sub) => sub.name.toLowerCase().trim() === s.subjectName.toLowerCase().trim()); return found ? { subjectId: found._id, marksObtained: s.marksObtained, maxMarks: s.maxMarks } : null }).filter(Boolean)
+        const subjects = user.subjects.map((s) => { const found = subjectList.find((sub) => sub.name.toLowerCase().trim() === s.subjectName.toLowerCase().trim()); return found ? { subjectId: found._id, marksObtained: s.marksObtained, maxMarks: s.maxMarks } : null }).filter(Boolean)
         if (!subjects.length) { failCount++; continue }
-        await putRequest({ url: 'marks/updateStudentMarks', cred: { studentId: student.studentId, examListId: sel.examListId, sessionId: currentSession._id, classId: sel.classId, sectionId: sel.sectionId || undefined, streamId: sel.streamId || undefined, subjects } })
+        await putRequest({ url: 'marks/updateUserMarks', cred: { userId: user.userId, examListId: sel.examListId, sessionId: currentSession._id, classId: sel.classId, sectionId: sel.sectionId || undefined, streamId: sel.streamId || undefined, subjects } })
         successCount++
-      } catch (err) { console.error(`Failed for ${student.studentName}:`, err?.response?.data?.message); failCount++ }
+      } catch (err) { console.error(`Failed for ${user.userName}:`, err?.response?.data?.message); failCount++ }
     }
     setSubmitting(false)
-    if (successCount > 0) { toast.success(`${successCount} student(s) saved${failCount ? `, ${failCount} failed` : ''}`); setUpdateStatus((p) => !p); handleClose() }
+    if (successCount > 0) { toast.success(`${successCount} user(s) saved${failCount ? `, ${failCount} failed` : ''}`); setUpdateStatus((p) => !p); handleClose() }
     else toast.error('All submissions failed. Check browser console for details.')
   }
 
   const handleClose = () => {
     if (!isTeacher) setSel({ classId: '', sectionId: '', streamId: '', examListId: '' })
     else setSel((prev) => ({ ...prev, examListId: '' }))
-    setPreview([]); setParseErrors([]); setFileName(''); setExpandedStudent(null)
+    setPreview([]); setParseErrors([]); setFileName(''); setExpandedUser(null)
     if (fileRef.current) fileRef.current.value = ''
     onClose()
   }
@@ -303,7 +303,7 @@ const CsvUploadModal = ({ open, onClose, setUpdateStatus, userRole = 'admin', te
         </div>
         <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-3">
           <small className="text-muted">
-            {canDownload ? `${subjectList.length} subject(s) · ${studentList.length} student(s) found` : 'Select class and exam to continue'}
+            {canDownload ? `${subjectList.length} subject(s) · ${userList.length} user(s) found` : 'Select class and exam to continue'}
           </small>
           <div className="d-flex gap-2">
             <button onClick={downloadDummyCSV} disabled={!canDownload || generatingDummy}
@@ -359,13 +359,13 @@ const CsvUploadModal = ({ open, onClose, setUpdateStatus, userRole = 'admin', te
           <hr />
           <div className="d-flex align-items-center gap-2 mb-2">
             <CheckCircle size={15} className="text-success" />
-            <span className="fw-semibold text-success" style={{ fontSize: '13px' }}>{preview.length} student(s) ready to save</span>
+            <span className="fw-semibold text-success" style={{ fontSize: '13px' }}>{preview.length} user(s) ready to save</span>
           </div>
           <div style={{ maxHeight: '220px', overflowY: 'auto' }}>
             <table className="table table-sm table-bordered table-hover mb-0" style={{ fontSize: '12px' }}>
               <thead className="table-dark">
                 <tr>
-                  <th>Roll</th><th>Student</th>
+                  <th>Roll</th><th>User</th>
                   <th className="text-center">Subjects</th>
                   <th className="text-center">Obtained / Max</th>
                   <th className="text-center">%</th>
@@ -377,19 +377,19 @@ const CsvUploadModal = ({ open, onClose, setUpdateStatus, userRole = 'admin', te
                   const totalObtained = s.subjects.reduce((a, b) => a + b.marksObtained, 0)
                   const totalMax = s.subjects.reduce((a, b) => a + b.maxMarks, 0)
                   const pct = totalMax > 0 ? ((totalObtained / totalMax) * 100).toFixed(1) : '0.0'
-                  const isExpanded = expandedStudent === i
+                  const isExpanded = expandedUser === i
                   return (
                     <>
                       <tr key={i}>
                         <td className="fw-semibold">{s.rollNumber || '-'}</td>
-                        <td>{s.studentName}</td>
+                        <td>{s.userName}</td>
                         <td className="text-center">{s.subjects.length}</td>
                         <td className="text-center fw-semibold text-primary">{totalObtained} / {totalMax}</td>
                         <td className="text-center">
                           <span className={`fw-semibold ${Number(pct) >= 33 ? 'text-success' : 'text-danger'}`}>{pct}%</span>
                         </td>
                         <td className="text-center">
-                          <button className="btn btn-sm p-0 border-0 bg-transparent" onClick={() => setExpandedStudent(isExpanded ? null : i)}>
+                          <button className="btn btn-sm p-0 border-0 bg-transparent" onClick={() => setExpandedUser(isExpanded ? null : i)}>
                             {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                           </button>
                         </td>

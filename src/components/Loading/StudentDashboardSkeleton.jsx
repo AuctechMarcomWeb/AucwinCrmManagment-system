@@ -1,6 +1,6 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 /* eslint-disable react/react-in-jsx-scope */
-export default function StudentDashboardSkeleton() {
+export default function UserDashboardSkeleton() {
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 animate-pulse">
       <main className="flex-1 w-full max-w-[1600px] mx-auto px-4 py-6">

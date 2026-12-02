@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+﻿import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { Modal, Tag, Tooltip } from 'antd'
 import { Loader2, CheckCircle2, XCircle, Upload, Calculator, Users, Check, CreditCard, ChevronDown, IndianRupee, Puzzle, PackagePlus, Trash2, AlertTriangle, RefreshCw, CheckCircle, Clock } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -109,7 +109,7 @@ const CurrentSubStatus = ({ tenantId, onRefresh }) => {
           <div className="flex flex-wrap gap-1">
             {addons.map((a, i) => (
               <span key={i} className="text-[10px] bg-purple-100 text-purple-700 border border-purple-200 px-2 py-0.5 rounded-full font-semibold">
-                {a.name}{a.quantity > 1 ? ` ×${a.quantity}` : ''} · +{((a.studentLimit || 0) * (a.quantity || 1)).toLocaleString()} students
+                {a.name}{a.quantity > 1 ? ` ×${a.quantity}` : ''} · +{((a.studentLimit || 0) * (a.quantity || 1)).toLocaleString()} users
               </span>
             ))}
           </div>
@@ -186,7 +186,7 @@ const AddonManager = ({ tenantId, addons, onAddonChange }) => {
                   )}
                 </div>
                 <p className="text-[11px] text-purple-600 mt-0.5 pl-5">
-                  +{((a.studentLimit || 0) * (a.quantity || 1)).toLocaleString()} students · ₹{((a.price || 0) * (a.quantity || 1)).toLocaleString('en-IN')}
+                  +{((a.studentLimit || 0) * (a.quantity || 1)).toLocaleString()} users · ₹{((a.price || 0) * (a.quantity || 1)).toLocaleString('en-IN')}
                 </p>
               </div>
               <Tooltip title="Remove addon">
@@ -224,7 +224,7 @@ const AddonManager = ({ tenantId, addons, onAddonChange }) => {
               <option value="">Select add-on…</option>
               {addonOptions.map((a) => (
                 <option key={a._id} value={a._id}>
-                  {a.name} — +{a.studentLimit} students · ₹{a.price?.toLocaleString('en-IN')}
+                  {a.name} — +{a.studentLimit} users · ₹{a.price?.toLocaleString('en-IN')}
                 </option>
               ))}
             </select>
@@ -280,16 +280,16 @@ const PriceBreakdown = ({ studentCount, pricingConfig, selectedPlan }) => {
     <div className="mt-3 bg-blue-50 border border-blue-100 rounded-lg p-3">
       <div className="flex items-center gap-1.5 mb-2">
         <Calculator size={13} className="text-[#0c3b73]" />
-        <span className="text-xs font-semibold text-[#0c3b73]">Auto-calculated Price (Per-Student)</span>
+        <span className="text-xs font-semibold text-[#0c3b73]">Auto-calculated Price (Per-User)</span>
       </div>
       <div className="space-y-1 text-xs">
         <div className="flex justify-between">
-          <span className="text-gray-500">Base (0–{config.baseStudentLimit} students)</span>
+          <span className="text-gray-500">Base (0–{config.baseStudentLimit} users)</span>
           <span className="font-medium text-gray-800">₹{config.basePrice?.toLocaleString('en-IN')}</span>
         </div>
         {blocks > 0 && (
           <div className="flex justify-between text-orange-600">
-            <span>Extra {extra} students ({blocks} block{blocks > 1 ? 's' : ''} × ₹{config.extraBlockPrice})</span>
+            <span>Extra {extra} users ({blocks} block{blocks > 1 ? 's' : ''} × ₹{config.extraBlockPrice})</span>
             <span className="font-medium">₹{(blocks * config.extraBlockPrice)?.toLocaleString('en-IN')}</span>
           </div>
         )}
@@ -325,7 +325,7 @@ const PlanCard = ({ plan, selected, onSelect }) => (
         </div>
         <div className="flex items-center gap-3 mt-1.5 flex-wrap">
           <span className="text-sm font-bold text-[#0c3b73]">₹{plan.price?.toLocaleString('en-IN')}</span>
-          <span className="text-[11px] text-gray-500">{plan.studentLimit?.toLocaleString('en-IN')} student limit</span>
+          <span className="text-[11px] text-gray-500">{plan.studentLimit?.toLocaleString('en-IN')} user limit</span>
         </div>
       </div>
       <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 mt-0.5 flex items-center justify-center transition-colors ${
@@ -493,10 +493,10 @@ const SchoolModal = ({ open, onClose, editData, refresh }) => {
       .then((res) => { if (res?.data?.data?.current) setSubPricingConfig(res.data.data.current) })
       .catch(() => {})
 
-    // Auto-fetch student count from school
+    // Auto-fetch user count from school
     setSubLoadingStudentCount(true)
     setSubStudentCountSource(null)
-    getRequest(`schools/${editData._id}`)
+    getRequest(`platform/companies/${editData._id}`)
       .then((res) => {
         const count = res?.data?.data?.stats?.totalStudents
         if (count !== undefined && count !== null) {
@@ -666,8 +666,8 @@ const SchoolModal = ({ open, onClose, editData, refresh }) => {
     setLoading(true)
     try {
       const payload = buildPayload()
-      if (isEdit) { await putRequest({ url: `schools/${editData._id}`, cred: payload }); toast.success('School updated successfully') }
-      else { await postRequest({ url: 'schools', cred: payload }); toast.success('School registered successfully') }
+      if (isEdit) { await putRequest({ url: `platform/companies/${editData._id}`, cred: payload }); toast.success('Company updated successfully') }
+      else { await postRequest({ url: 'platform/companies', cred: payload }); toast.success('Company registered successfully') }
       refresh(); onClose()
     } catch (err) { toast.error(err?.response?.data?.message || (isEdit ? 'Update failed' : 'Registration failed')) }
     finally { setLoading(false) }
@@ -677,7 +677,7 @@ const SchoolModal = ({ open, onClose, editData, refresh }) => {
   const handleSubSubmit = async () => {
     const e = {}
     if (!subForm.selectedPlan) e.selectedPlan = 'Please select a subscription plan'
-    if (!subForm.studentCount || Number(subForm.studentCount) < 1) e.studentCount = 'Enter current student count'
+    if (!subForm.studentCount || Number(subForm.studentCount) < 1) e.studentCount = 'Enter current user count'
     if (!subForm.billingMonth) e.billingMonth = 'Select billing month'
     if (Object.keys(e).length) {
       setSubErrors(e)
@@ -1174,11 +1174,11 @@ const SchoolModal = ({ open, onClose, editData, refresh }) => {
             <div className="card-header !bg-[#0c3b73] text-white">Billing Details</div>
             <div className="card-body">
 
-              {/* Student Count */}
+              {/* User Count */}
               <div className="mb-3">
                 <div className="d-flex justify-content-between align-items-center mb-1">
                   <label className="form-label mb-0 d-flex align-items-center gap-1">
-                    <Users size={13} /> Current Student Count <span className="text-danger">*</span>
+                    <Users size={13} /> Current User Count <span className="text-danger">*</span>
                   </label>
                   {subStudentCountSource === 'auto' && (
                     <span className="badge bg-success-subtle text-success border border-success" style={{ fontSize: 10 }}>
@@ -1269,7 +1269,7 @@ const SchoolModal = ({ open, onClose, editData, refresh }) => {
                       ['School', editData?.schoolName || '—'],
                       ['Plan', planData.name],
                       ['Billing Cycle', planData.billingCycle],
-                      ['Students', subForm.studentCount],
+                      ['Users', subForm.studentCount],
                       ['Billing Month', subForm.billingMonth || '—'],
                       ['Payment Status', subForm.paidStatus],
                       ['Plan Amount', `₹${total?.toLocaleString('en-IN')}`],

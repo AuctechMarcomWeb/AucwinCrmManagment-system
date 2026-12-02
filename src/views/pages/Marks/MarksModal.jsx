@@ -1,4 +1,4 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 import { Modal } from 'antd'
 import React, { useContext, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -13,7 +13,7 @@ const MarksModal = ({
   setModalData,
   setUpdateStatus,
   data,
-  prefillStudent, // new prop
+  prefillUser, // new prop
 }) => {
   const { currentSession } = useContext(SessionContext)
 
@@ -24,20 +24,20 @@ const MarksModal = ({
     edittype
       ? {
           examListId: '',
-          sessionId: data?.studentDetails?.currentSession?._id,
-          studentId: data?.studentDetails?.studentId,
-          classId: data?.studentDetails?.classId,
-          sectionId: data?.studentDetails?.sectionId,
-          streamId: data?.studentDetails?.streamId,
+          sessionId: data?.userDetails?.currentSession?._id,
+          userId: data?.userDetails?.userId,
+          classId: data?.userDetails?.classId,
+          sectionId: data?.userDetails?.sectionId,
+          streamId: data?.userDetails?.streamId,
           subjects: [],
         }
       : {
-          sessionId: data?.studentDetails?.currentSession?._id,
+          sessionId: data?.userDetails?.currentSession?._id,
           examListId: '',
-          studentId: data?.studentDetails?.studentId,
-          classId: data?.studentDetails?.classId,
-          sectionId: data?.studentDetails?.sectionId,
-          streamId: data?.studentDetails?.streamId,
+          userId: data?.userDetails?.userId,
+          classId: data?.userDetails?.classId,
+          sectionId: data?.userDetails?.sectionId,
+          streamId: data?.userDetails?.streamId,
           subjects: [],
         },
   )
@@ -47,7 +47,7 @@ const MarksModal = ({
  console.log('modaltitle=========>', modaltitle)
 
   const [examList, setExamList] = useState([])
-  const [studentList, setStudentList] = useState([])
+  const [userList, setUserList] = useState([])
   const [classList, setClassList] = useState([])
   const [sectionList, setSectionList] = useState([])
   const [streamList, setStreamList] = useState([])
@@ -106,15 +106,15 @@ const MarksModal = ({
     })
   }, [formData.classId])
 
-  /* 🔹 Load students based on selected class */
+  /* 🔹 Load users based on selected class */
   useEffect(() => {
     if (!formData.classId) {
-      setStudentList([])
+      setUserList([])
       return
     }
-    getRequest(`studentEnrollment?currentClass=${formData.classId}&isPagination=false`).then(
+    getRequest(`userEnrollment?currentClass=${formData.classId}&isPagination=false`).then(
       (res) => {
-        setStudentList(res?.data?.data?.students || [])
+        setUserList(res?.data?.data?.users || [])
       },
     )
   }, [formData.classId])
@@ -168,21 +168,21 @@ const MarksModal = ({
   /* 🔹 Only prefill on Add mode */
   useEffect(() => {
     if (modalData) return // edit mode → don’t overwrite
-    if (!prefillStudent) return
+    if (!prefillUser) return
     if (!classList.length) return // wait for classList
 
-    const selectedClass = classList.find((c) => c._id === prefillStudent.classId)
+    const selectedClass = classList.find((c) => c._id === prefillUser.classId)
 
     setSelectedClass(selectedClass)
 
     setFormData((prev) => ({
       ...prev,
-      classId: prefillStudent.classId,
-      sectionId: prefillStudent.sectionId,
-      streamId: prefillStudent.streamId || '',
-      studentId: prefillStudent.studentId,
+      classId: prefillUser.classId,
+      sectionId: prefillUser.sectionId,
+      streamId: prefillUser.streamId || '',
+      userId: prefillUser.userId,
     }))
-  }, [prefillStudent, modalData, classList])
+  }, [prefillUser, modalData, classList])
 
   /* 🔹 Edit mode data set */
   useEffect(() => {
@@ -206,7 +206,7 @@ const MarksModal = ({
 
     setFormData({
       examListId: '',
-      studentId: modalData.student?._id || '',
+      userId: modalData.user?._id || '',
       classId: modalData.class?._id || '',
       sectionId: modalData.section?._id || '',
       streamId: modalData.stream?._id || '',
@@ -231,7 +231,7 @@ const MarksModal = ({
         ...formData,
         [name]: value,
         examListId: '',
-        studentId: '',
+        userId: '',
         sectionId: '',
         streamId: '',
         subjects: [],
@@ -299,7 +299,7 @@ const MarksModal = ({
 
     setFormData({
       examListId: modalData.examListId,
-      studentId: modalData.studentId,
+      userId: modalData.userId,
       classId: modalData.classId,
       sectionId: modalData.sectionId,
       streamId: modalData.streamId || '',
@@ -316,7 +316,7 @@ const MarksModal = ({
   useEffect(() => {
     if (!formData.examListId || !modalData) return
 
-    getRequest(`marks?studentId=${formData.studentId}&examListId=${formData.examListId}`)
+    getRequest(`marks?userId=${formData.userId}&examListId=${formData.examListId}`)
       .then((res) => {
         const marksData = res?.data?.data?.marks?.[0]
         if (!marksData) return
@@ -331,13 +331,13 @@ const MarksModal = ({
         setFormData((prev) => ({ ...prev, subjects }))
       })
       .catch(console.error)
-  }, [formData.examListId, formData.studentId, modalData])
+  }, [formData.examListId, formData.userId, modalData])
 
   /* 🔹 Validation */
   const validateForm = () => {
     const newErrors = {}
     if (!formData.examListId) newErrors.examListId = 'Exam required'
-    if (!formData.studentId) newErrors.studentId = 'Student required'
+    if (!formData.userId) newErrors.userId = 'User required'
     if (!formData.classId) newErrors.classId = 'Class required'
     if (!formData.sectionId) newErrors.sectionId = 'Section required'
     if (isStreamRequired && !formData.streamId) newErrors.streamId = 'Stream required'
@@ -363,7 +363,7 @@ const MarksModal = ({
 
     try {
       const payload = {
-        studentId: formData.studentId,
+        userId: formData.userId,
         examListId: formData.examListId,
         sessionId: currentSession?._id,
         classId: formData.classId,
@@ -394,7 +394,7 @@ const MarksModal = ({
     try {
       const payload = {
         sessionId: currentSession?._id,
-        studentId: formData.studentId,
+        userId: formData.userId,
         examListId: formData.examListId,
         classId: formData.classId,
         sectionId: formData.sectionId,
@@ -406,7 +406,7 @@ const MarksModal = ({
         })),
       }
 
-      const res = await putRequest({ url: 'marks/updateStudentMarks', cred: payload })
+      const res = await putRequest({ url: 'marks/updateUserMarks', cred: payload })
       toast.success(res?.data?.message || 'Marks updated successfully')
       setUpdateStatus((p) => !p)
       handleCancel()
@@ -433,7 +433,7 @@ const MarksModal = ({
   //   setLoading(true)
   //   const payload = {
   //     examListId: formData.examListId,
-  //     studentId: formData.studentId,
+  //     userId: formData.userId,
   //     classId: formData.classId,
   //     sectionId: formData.sectionId,
   //     subjects: formData.subjects.map((s) => ({
@@ -466,7 +466,7 @@ const MarksModal = ({
   const handleCancel = () => {
     setFormData({
       examListId: '',
-      studentId: '',
+      userId: '',
       classId: '',
       sectionId: '',
       streamId: '',
@@ -480,7 +480,7 @@ const MarksModal = ({
   const handleClose = () => {
     setFormData({
       examListId: '',
-      studentId: '',
+      userId: '',
       classId: '',
       sectionId: '',
       streamId: '',
@@ -565,21 +565,21 @@ const MarksModal = ({
           </div>
         </div>
 
-        {/* Row 2: Student & Stream */}
+        {/* Row 2: User & Stream */}
         <div className="row mb-3">
           <div className={isStreamRequired ? 'col-6' : 'col-12'}>
             <label className="form-label">
-              Student<span className="text-danger">*</span>
+              User<span className="text-danger">*</span>
             </label>
             <select
-              className={`form-select ${errors.studentId ? 'is-invalid' : ''}`}
-              name="studentId"
-              value={formData.studentId}
+              className={`form-select ${errors.userId ? 'is-invalid' : ''}`}
+              name="userId"
+              value={formData.userId}
               onChange={handleChange}
               disabled={!formData.classId}
             >
-              <option value="">Select Student</option>
-              {studentList.map((s) => {
+              <option value="">Select User</option>
+              {userList.map((s) => {
                 const fullName = [s.firstName, s.middleName, s.lastName].filter(Boolean).join(' ')
 
                 const relation = s.gender === 'Male' ? 'S/o' : 'D/o'
@@ -593,7 +593,7 @@ const MarksModal = ({
                 )
               })}
             </select>
-            {errors.studentId && <div className="invalid-feedback">{errors.studentId}</div>}
+            {errors.userId && <div className="invalid-feedback">{errors.userId}</div>}
           </div>
 
           {isStreamRequired && (

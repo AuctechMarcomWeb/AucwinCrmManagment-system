@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+﻿import React, { useState, useEffect } from 'react'
 import { Plus, Trash2, Loader2 } from 'lucide-react'
 import { Select, Modal } from 'antd'
 import toast from 'react-hot-toast'
@@ -68,9 +68,9 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
     else if (isNaN(Number(form.price)) || Number(form.price) < 0)
       e.price = 'Enter a valid positive price'
     if (!form.studentLimit)
-      e.studentLimit = 'Student limit is required'
+      e.studentLimit = 'User limit is required'
     else if (isNaN(Number(form.studentLimit)) || Number(form.studentLimit) < 1)
-      e.studentLimit = 'Enter a valid student limit (minimum 1)'
+      e.studentLimit = 'Enter a valid user limit (minimum 1)'
     if (!form.features.filter((f) => f.trim()).length)
       e.features = 'At least one feature is required'
     return e
@@ -166,7 +166,7 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
           <input
             value={form.name}
             onChange={(e) => set('name', e.target.value)}
-            placeholder={form.planType === 'Addon' ? 'e.g. 50 Students Add-on' : 'e.g. Pro Plan'}
+            placeholder={form.planType === 'Addon' ? 'e.g. 50 Users Add-on' : 'e.g. Pro Plan'}
             className={inputCls(errors.name)}
           />
         </Field>
@@ -214,8 +214,8 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
           </Field>
         </div>
 
-        {/* ── Student Limit ── */}
-        <Field label={<RequiredLabel label="Student Limit" />} error={errors.studentLimit}>
+        {/* ── User Limit ── */}
+        <Field label={<RequiredLabel label="User Limit" />} error={errors.studentLimit}>
           <input
             type="number"
             value={form.studentLimit}
@@ -244,12 +244,12 @@ const SubscriptionModal = ({ open, onClose, editData, planType = 'Plan', refresh
             />
             {Number(form.trialDays) > 0 && Number(form.studentLimit) > 0 && (
               <InfoBox color="amber">
-                <strong>Free Trial:</strong> New schools will get <strong>{form.trialDays} days</strong> free trial with a limit of <strong>{Number(form.studentLimit).toLocaleString('en-IN')} students</strong>.
+                <strong>Free Trial:</strong> New schools will get <strong>{form.trialDays} days</strong> free trial with a limit of <strong>{Number(form.studentLimit).toLocaleString('en-IN')} users</strong>.
               </InfoBox>
             )}
             {Number(form.trialDays) > 0 && !Number(form.studentLimit) && (
               <InfoBox color="red">
-                <strong>Note:</strong> Please set a Student Limit for the trial period (e.g. 350), otherwise the default of 350 will be applied.
+                <strong>Note:</strong> Please set a User Limit for the trial period (e.g. 350), otherwise the default of 350 will be applied.
               </InfoBox>
             )}
           </Field>

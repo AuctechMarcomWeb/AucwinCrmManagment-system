@@ -1,11 +1,11 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/react-in-jsx-scope */
 import React from 'react'
 
 const Marksheet = ({ data, currentSession }) => {
-  const { studentDetails, subjects, exams, overallSummary } = data
+  const { userDetails, subjects, exams, overallSummary } = data
 
   const getMarks = (exam, subjectId) => {
     return exam.subjects.find((s) => s.subjectId === subjectId)
@@ -39,10 +39,10 @@ const Marksheet = ({ data, currentSession }) => {
             <b>Admission No:</b> —
           </span>
           <span className="mb-0 pb-0 text-center border-r">
-            <b>Class:</b> {studentDetails.class} ({studentDetails.section}) {studentDetails.stream}
+            <b>Class:</b> {userDetails.class} ({userDetails.section}) {userDetails.stream}
           </span>
           <span className="mb-0 pb-0 text-center ">
-            <b>Roll No:</b> {studentDetails.rollNumber}
+            <b>Roll No:</b> {userDetails.rollNumber}
           </span>
         </div>
         
@@ -50,17 +50,17 @@ const Marksheet = ({ data, currentSession }) => {
         {/* ===== STUDENT DETAILS ===== */}
         <div className="grid grid-cols-1 md:grid-cols-2 print:grid-cols-2 gap-x-2 p-2 text-xs md:text-sm print:text-sm">
           <p>
-            <b>Student Name:</b> {studentDetails.name}
+            <b>User Name:</b> {userDetails.name}
           </p>
           <p>
-            <b>Father Name:</b> {studentDetails.fatherName}
+            <b>Father Name:</b> {userDetails.fatherName}
           </p>
           <p>
-            <b>Mother Name:</b> {studentDetails.motherName}
+            <b>Mother Name:</b> {userDetails.motherName}
           </p>
           <p>
             <b>Date of Birth:</b>
-            {new Date(studentDetails.dob).toLocaleDateString('en-GB')}
+            {new Date(userDetails.dob).toLocaleDateString('en-GB')}
           </p>
         </div>
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+﻿import React, { useState, useEffect } from 'react'
 import { Gift, Plus, Edit, Trash2, Star, CheckCircle, XCircle } from 'lucide-react'
 import { Pagination, Tag, Empty, Switch, Table, Tooltip } from 'antd'
 import toast from 'react-hot-toast'
@@ -136,7 +136,7 @@ const FreeTrialPackages = () => {
       ),
     },
     {
-      title: 'Student Limit',
+      title: 'User Limit',
       dataIndex: 'studentLimit',
       align: 'center',
       width: 120,

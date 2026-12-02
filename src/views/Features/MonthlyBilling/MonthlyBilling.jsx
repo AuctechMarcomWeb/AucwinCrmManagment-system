@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+﻿import React, { useState, useEffect } from 'react'
 import {
   CalendarDays,
   CheckCircle,
@@ -62,7 +62,7 @@ const MonthlyBilling = () => {
 
   /* ── fetch schools once ── */
   useEffect(() => {
-    getRequest('schools?isPagination=false')
+    getRequest('platform/companies?isPagination=false')
       .then((r) => setSchools(r?.data?.data?.tenants || []))
       .catch(() => {})
   }, [])
@@ -142,7 +142,7 @@ const MonthlyBilling = () => {
       ),
     },
     {
-      title: 'Students',
+      title: 'Users',
       dataIndex: 'studentCount',
       align: 'center',
       render: (v) => (
@@ -544,22 +544,22 @@ const BillDetailModal = ({ open, bill, onClose }) => {
 
           {/* Base */}
           <Row
-            label={`Base charge (≤${cfg.baseStudentLimit ?? 350} students)`}
+            label={`Base charge (≤${cfg.baseStudentLimit ?? 350} users)`}
             value={`₹${(bill.baseAmount || 0).toLocaleString('en-IN')}`}
           />
 
-          {/* Student count */}
-          <Row label="Actual student count" value={(bill.studentCount ?? 0).toLocaleString('en-IN')} />
+          {/* User count */}
+          <Row label="Actual user count" value={(bill.studentCount ?? 0).toLocaleString('en-IN')} />
 
-          {/* Extra student slots */}
+          {/* Extra user slots */}
           {hasSlot ? (
             <Row
-              label={`Extra student slots (${bill.addonSlots} slot × ₹${cfg.addonSlotPrice ?? 100})`}
+              label={`Extra user slots (${bill.addonSlots} slot × ₹${cfg.addonSlotPrice ?? 100})`}
               value={`+₹${(bill.slotAddonAmount ?? 0).toLocaleString('en-IN')}`}
               highlight
             />
           ) : (
-            <Row label="Extra student slots" value="—" />
+            <Row label="Extra user slots" value="—" />
           )}
 
           {/* Subscription addons */}
@@ -573,7 +573,7 @@ const BillDetailModal = ({ open, bill, onClose }) => {
                       <span className="text-xs text-gray-700 font-medium">{a.name}</span>
                       <span className="text-[10px] text-gray-400 ml-1.5">
                         {a.quantity > 1 ? `×${a.quantity} ` : ''}
-                        (+{((a.studentLimit ?? 0)).toLocaleString('en-IN')} students)
+                        (+{((a.studentLimit ?? 0)).toLocaleString('en-IN')} users)
                         {a.billingCycle === 'Yearly' ? ' · yearly÷12' : ''}
                       </span>
                     </div>
@@ -635,7 +635,7 @@ const BillDetailModal = ({ open, bill, onClose }) => {
         {/* Config snapshot note */}
         <p className="text-[10px] text-gray-400 italic border-t border-gray-100 pt-2">
           Pricing config at time of bill: base ≤{cfg.baseStudentLimit} → ₹{cfg.basePrice},
-          extra per {cfg.addonSlotSize} students → ₹{cfg.addonSlotPrice}
+          extra per {cfg.addonSlotSize} users → ₹{cfg.addonSlotPrice}
         </p>
       </div>
     </Modal>

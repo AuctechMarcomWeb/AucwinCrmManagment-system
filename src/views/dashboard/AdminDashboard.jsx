@@ -1,4 +1,4 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 /* eslint-disable react/react-in-jsx-scope */
 import {
   School, CheckCircle, XCircle, CreditCard, Users,
@@ -153,8 +153,8 @@ export default function AdminDashboard() {
         {[
           { label: 'Total Subscriptions', value: subscriptions.totalSubscriptions || 0, icon: CreditCard, color: 'violet' },
           { label: 'Active Plans', value: subscriptions.activeSubscriptions || 0, icon: Activity, color: 'emerald' },
-          { label: 'Student Capacity', value: subscriptions.totalStudentLimit || 0, icon: Users, color: 'blue' },
-          { label: 'Students Enrolled', value: subscriptions.totalUsedStudents || 0, icon: TrendingUp, color: 'indigo' },
+          { label: 'User Capacity', value: subscriptions.totalStudentLimit || 0, icon: Users, color: 'blue' },
+          { label: 'Users Enrolled', value: subscriptions.totalUsedStudents || 0, icon: TrendingUp, color: 'indigo' },
         ].map((card, i) => {
           const colors = {
             violet: { bg: 'bg-violet-50', text: 'text-violet-600', border: 'border-violet-100' },
@@ -228,8 +228,8 @@ export default function AdminDashboard() {
               <XAxis dataKey="month" tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
               <Tooltip contentStyle={{ borderRadius: 8, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontSize: 11 }} cursor={{ stroke: '#e2e8f0', strokeWidth: 1 }} />
-              <Area type="monotone" dataKey="schools" stroke="#6366f1" strokeWidth={2} fill="url(#gradSchools)" name="Total Schools" dot={false} activeDot={{ r: 4, fill: '#6366f1' }} />
-              <Area type="monotone" dataKey="active" stroke="#10b981" strokeWidth={2} fill="url(#gradActive)" name="Active Schools" dot={false} activeDot={{ r: 4, fill: '#10b981' }} />
+              <Area type="monotone" dataKey="schools" stroke="#6366f1" strokeWidth={2} fill="url(#gradSchools)" name="Total Companies" dot={false} activeDot={{ r: 4, fill: '#6366f1' }} />
+              <Area type="monotone" dataKey="active" stroke="#10b981" strokeWidth={2} fill="url(#gradActive)" name="Active Companies" dot={false} activeDot={{ r: 4, fill: '#10b981' }} />
             </AreaChart>
           </ResponsiveContainer>
           <div className="flex items-center gap-4 mt-2 pt-2 border-t border-slate-100">
@@ -303,7 +303,7 @@ export default function AdminDashboard() {
 
           <div className="mt-3 pt-3 border-t border-slate-100">
             <div className="flex justify-between text-[11px] mb-1">
-              <span className="text-slate-500 font-medium">Student Capacity Used</span>
+              <span className="text-slate-500 font-medium">User Capacity Used</span>
               <span className="font-medium text-slate-700">{subscriptions.totalUsedStudents || 0} / {subscriptions.totalStudentLimit || 0}</span>
             </div>
             <div className="h-1 bg-slate-100 rounded-full overflow-hidden">

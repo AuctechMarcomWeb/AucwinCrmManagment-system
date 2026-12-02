@@ -1,12 +1,14 @@
 /* CrmListing.jsx — based on cloudxmultitenentAdmin SchoolListing.jsx
    Changes: School → CRM Company, API: schools → platform/companies */
 import React, { useState, useEffect } from 'react'
-import { Building2, Plus, Eye, Edit, Trash2, LogIn } from 'lucide-react'
+import { Building2, Plus, Eye, Edit, Trash2, LogIn, CreditCard } from 'lucide-react'
 import { Tag, Switch, Tooltip } from 'antd'
 import toast from 'react-hot-toast'
 import { deleteRequest, getRequest, patchRequest, postRequest } from '../../../Helpers'
 import CrmFilters from './CrmFilters'
 import CrmRegisterModal from './CrmRegisterModal'
+import QuickLoginModal from './QuickLoginModal'
+import SubscriptionModal from '../SchoolManagement/subscriptionAddModal'
 import DeleteModal from '../../../components/DeleteModal/DeleteModal'
 import AppTable, { Td } from '../../../components/AppTable'
 import { useNavigate } from 'react-router-dom'
@@ -31,7 +33,9 @@ const CrmListing = () => {
   const [selectedItem, setSelectedItem]     = useState(null)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [deleteLoading, setDeleteLoading]   = useState(false)
-  const [quickLoginId, setQuickLoginId]     = useState(null)   // company being logged into
+  const [quickLoginId, setQuickLoginId]           = useState(null)
+  const [quickLoginCompany, setQuickLoginCompany] = useState(null)
+  const [subCompany, setSubCompany]               = useState(null)  // subscription modal
 
   /* ── Fetch ── */
   const fetchCompanies = () => {
@@ -83,22 +87,9 @@ const CrmListing = () => {
   }
 
   /* ── Direct Login ── */
-  const handleDirectLogin = async (e, row) => {
+  const openQuickLogin = (e, row) => {
     e.stopPropagation()
-    const companyId = row._id || row.id
-    setQuickLoginId(companyId)
-    try {
-      const res = await postRequest({ url: `platform/companies/${companyId}/quick-login`, cred: {} })
-      const { token, workspace } = res?.data?.data || {}
-      if (!token) throw new Error('No token returned')
-      const url = `${CRM_APP_URL}/auto-login?token=${encodeURIComponent(token)}&workspace=${encodeURIComponent(workspace || row.subdomain || '')}`
-      toast.success(`Opening ${row.name} CRM…`)
-      window.open(url, '_blank', 'noopener,noreferrer')
-    } catch (err) {
-      toast.error(err?.response?.data?.message || err?.message || 'Direct login failed')
-    } finally {
-      setQuickLoginId(null)
-    }
+    setQuickLoginCompany(row)
   }
 
   /* ── Columns ── */
@@ -109,7 +100,7 @@ const CrmListing = () => {
     { key: 'software',   label: 'Software',   align: 'center', width: 120 },
     { key: 'status',     label: 'Status',     align: 'center', width: 120 },
     { key: 'registered', label: 'Registered', align: 'center', width: 130 },
-    { key: 'actions',    label: 'Actions',    align: 'center', width: 190, sticky: 'right' },
+    { key: 'actions',    label: 'Actions',    align: 'center', width: 230, sticky: 'right' },
   ]
 
   return (
@@ -217,15 +208,21 @@ const CrmListing = () => {
                     <Eye className="w-4 h-4" />
                   </button>
                 </Tooltip>
+                <Tooltip title="Assign Subscription">
+                  <button
+                    className="w-8 h-8 flex items-center justify-center rounded-full text-amber-600 hover:text-white hover:bg-amber-600 transition-all"
+                    onClick={(e) => { e.stopPropagation(); setSubCompany(row) }}
+                  >
+                    <CreditCard className="w-4 h-4" />
+                  </button>
+                </Tooltip>
                 <Tooltip title="Direct Login to CRM">
                   <button
                     className="w-8 h-8 flex items-center justify-center rounded-full text-indigo-600 hover:text-white hover:bg-indigo-600 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-                    onClick={(e) => handleDirectLogin(e, row)}
-                    disabled={quickLoginId === (row._id || row.id) || row.is_active === false}
+                    onClick={(e) => openQuickLogin(e, row)}
+                    disabled={row.is_active === false}
                   >
-                    {quickLoginId === (row._id || row.id)
-                      ? <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/></svg>
-                      : <LogIn className="w-4 h-4" />}
+                    <LogIn className="w-4 h-4" />
                   </button>
                 </Tooltip>
                 <Tooltip title="Edit">
@@ -266,6 +263,21 @@ const CrmListing = () => {
           editData={selectedItem}
           onClose={() => setIsModalOpen(false)}
           refresh={() => { setPage(1); fetchCompanies() }}
+        />
+      )}
+
+      <QuickLoginModal
+        open={!!quickLoginCompany}
+        company={quickLoginCompany}
+        onClose={() => setQuickLoginCompany(null)}
+      />
+
+      {subCompany && (
+        <SubscriptionModal
+          open={!!subCompany}
+          onClose={() => setSubCompany(null)}
+          refresh={fetchCompanies}
+          preSelectedSchoolId={subCompany._id || subCompany.id}
         />
       )}
     </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+﻿import React, { useState, useEffect } from 'react'
 
 
 
@@ -116,7 +116,7 @@ const SchoolSelect = ({ value, onChange, options, loading, error }) => {
               flexShrink:0 }}>{sel.sub}</span>
           </div>
         ) : (
-          <span style={{ color: C.textMuted }}>{loading ? 'Loading…' : 'Select a school'}</span>
+          <span style={{ color: C.textMuted }}>{loading ? 'Loading…' : 'Select a company'}</span>
         )}
         {loading
           ? <Loader2 size={13} color={C.textMuted} style={{ animation:'spin 1s linear infinite', marginLeft:6 }} />
@@ -132,7 +132,7 @@ const SchoolSelect = ({ value, onChange, options, loading, error }) => {
             <div style={{ padding:8, borderBottom:`1px solid ${C.border}` }}>
               <input autoFocus type="text" value={q}
                 onChange={e => setQ(e.target.value)}
-                placeholder="Search school name…"
+                placeholder="Search company name…"
                 style={{ width:'100%', height:32, padding:'0 10px', fontSize:12,
                   border:`1.5px solid ${C.border}`, borderRadius:6,
                   background: C.bgSoft, color: C.textDark, outline:'none',
@@ -244,7 +244,7 @@ const PlanCard = ({ plan, selected, onSelect }) => {
             </div>
             <div style={{ display:'flex', alignItems:'center', gap:4, fontSize:11, color: C.textSoft }}>
               <Users size={10} />
-              {plan.studentLimit > 0 ? plan.studentLimit.toLocaleString('en-IN') + ' students' : 'Unlimited'}
+              {plan.studentLimit > 0 ? plan.studentLimit.toLocaleString('en-IN') + ' users' : 'Unlimited'}
             </div>
           </div>
           {plan.features?.length > 0 && (
@@ -285,7 +285,7 @@ const OverflowWarning = ({ planData, count }) => {
         <strong style={{ color: C.textMid }}>
           {limit > 0 ? limit.toLocaleString('en-IN') : 'Unlimited'}
         </strong>
-        &nbsp;students
+        &nbsp;users
       </p>
     )
   }
@@ -304,7 +304,7 @@ const OverflowWarning = ({ planData, count }) => {
         background:'#fff7ed' }}>
         <AlertCircle size={13} color='#d97706' style={{ flexShrink:0 }} />
         <span style={{ fontSize:12, fontWeight:700, color:'#92400e' }}>
-          Student count exceeds plan limit
+          User count exceeds plan limit
         </span>
       </div>
       {/* stats */}
@@ -312,7 +312,7 @@ const OverflowWarning = ({ planData, count }) => {
         <div style={{ display:'flex', gap:20, marginBottom:10 }}>
           {[
             { lbl:'Plan Limit',       val: limit.toLocaleString('en-IN'),    clr: C.textDark  },
-            { lbl:'Your Students',    val: current.toLocaleString('en-IN'),  clr:'#d97706'    },
+            { lbl:'Your Users',    val: current.toLocaleString('en-IN'),  clr:'#d97706'    },
             { lbl:'Exceeds By',       val:`+${extra.toLocaleString('en-IN')}`, clr:'#dc2626'  },
           ].map(({ lbl, val, clr }) => (
             <div key={lbl}>
@@ -331,10 +331,10 @@ const OverflowWarning = ({ planData, count }) => {
             <div>
               <p style={{ margin:0, fontSize:11, fontWeight:700, color:'#92400e' }}>
                 {slots} add-on slot{slots > 1 ? 's' : ''} needed
-                &nbsp;·&nbsp; +{(slots * SLOT_SIZE).toLocaleString('en-IN')} students capacity
+                &nbsp;·&nbsp; +{(slots * SLOT_SIZE).toLocaleString('en-IN')} users capacity
               </p>
               <p style={{ margin:'2px 0 0', fontSize:10, color: C.textSoft }}>
-                {slots} × {SLOT_SIZE} students × ₹{SLOT_PRICE} = ₹{extraCost.toLocaleString('en-IN')}/mo
+                {slots} × {SLOT_SIZE} users × ₹{SLOT_PRICE} = ₹{extraCost.toLocaleString('en-IN')}/mo
               </p>
             </div>
           </div>
@@ -345,7 +345,7 @@ const OverflowWarning = ({ planData, count }) => {
           </span>
         </div>
         <p style={{ margin:'7px 0 0', fontSize:10, color: C.textSoft, lineHeight:1.5 }}>
-          Assign this plan now and add the required add-on separately to cover all students.
+          Assign this plan now and add the required add-on separately to cover all users.
         </p>
       </div>
     </div>
@@ -388,30 +388,30 @@ const SummaryPanel = ({ school, plan, tab, studentCount, billingMonth, paidStatu
         <Shield size={22} color={C.borderHover} />
       </div>
       <p style={{ fontSize:13, fontWeight:600, color: C.textSoft, margin:0 }}>Summary will appear here</p>
-      <p style={{ fontSize:11, color: C.textMuted, margin:0 }}>Select a school and plan to continue</p>
+      <p style={{ fontSize:11, color: C.textMuted, margin:0 }}>Select a company and plan to continue</p>
     </div>
   )
 
   const isAddon   = tab === 'Addon'
   const amount    = isAddon ? plan.price * addonQty : plan.price
-  const students  = isAddon ? plan.studentLimit * addonQty : (Number(studentCount) || 0)
+  const users  = isAddon ? plan.studentLimit * addonQty : (Number(studentCount) || 0)
   const payColor  = { PAID: C.green, PENDING: C.amber, UNPAID: '#dc2626' }[paidStatus] || C.textMid
 
   /* overflow calculation */
   const SLOT_SIZE   = 50
   const SLOT_PRICE  = 100
   const planLimit   = plan.studentLimit || 0
-  const overflow    = !isAddon && planLimit > 0 && students > planLimit
-  const extraSlots  = overflow ? Math.ceil((students - planLimit) / SLOT_SIZE) : 0
+  const overflow    = !isAddon && planLimit > 0 && users > planLimit
+  const extraSlots  = overflow ? Math.ceil((users - planLimit) / SLOT_SIZE) : 0
   const addonCost   = extraSlots * SLOT_PRICE
 
   const rows = isAddon
     ? [['Add-on', plan.name], ['Quantity', `×${addonQty}`],
-       ['Students Added', `+${students.toLocaleString('en-IN')}`]]
+       ['Users Added', `+${users.toLocaleString('en-IN')}`]]
     : [['Plan', plan.name], ['Billing Cycle', plan.billingCycle],
-       ['Student Limit', planLimit > 0 ? planLimit.toLocaleString('en-IN') : 'Unlimited'],
-       ['Students', students > 0 ? students.toLocaleString('en-IN') : '—'],
-       ...(overflow ? [['Overflow', `+${(students - planLimit).toLocaleString('en-IN')}`]] : []),
+       ['User Limit', planLimit > 0 ? planLimit.toLocaleString('en-IN') : 'Unlimited'],
+       ['Users', users > 0 ? users.toLocaleString('en-IN') : '—'],
+       ...(overflow ? [['Overflow', `+${(users - planLimit).toLocaleString('en-IN')}`]] : []),
        ['Billing Month', billingMonth || '—'],
        ['Payment', paidStatus]]
 
@@ -482,7 +482,7 @@ const SummaryPanel = ({ school, plan, tab, studentCount, billingMonth, paidStatu
             <span style={{ fontSize:12, fontWeight:600,
               color: label === 'Payment' ? payColor
                    : label === 'Overflow' ? '#dc2626'
-                   : label === 'Students' && overflow ? '#d97706'
+                   : label === 'Users' && overflow ? '#d97706'
                    : C.textDark,
               maxWidth:110, textAlign:'right', overflow:'hidden',
               textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{val}</span>
@@ -527,7 +527,7 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
   useEffect(() => {
     if (!selSchool) { setCount(''); setCountSrc(null); return }
     setLC(true); setCountSrc(null)
-    getRequest(`schools/${selSchool}`)
+    getRequest(`platform/companies/${selSchool}`)
       .then(r => {
         const n = r?.data?.data?.stats?.totalStudents
         n != null ? (setCount(String(n)), setCountSrc('auto')) : (setCount(''), setCountSrc(null))
@@ -542,9 +542,9 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
     setSelSchool(preSelectedSchoolId || ''); setSelPlan(''); setCount(''); setCountSrc(null)
     setQty(1); setPaid('PENDING'); setDue(''); setMonth(''); setRef(''); setErrors({})
     setLS(true)
-    getRequest('schools?isPagination=false')
+    getRequest('platform/companies?isPagination=false')
       .then(r => setSchools(r?.data?.data?.tenants || []))
-      .catch(() => toast.error('Failed to load schools'))
+      .catch(() => toast.error('Failed to load companies'))
       .finally(() => setLS(false))
     setLP(true)
     getRequest('subscriptionPlan')
@@ -555,10 +555,10 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
 
   const validate = () => {
     const e = {}
-    if (!selSchool) e.school = 'Select a school'
+    if (!selSchool) e.school = 'Select a company'
     if (!selPlan)   e.plan   = 'Select a plan'
     if (activeTab === 'Plan') {
-      if (!count || Number(count) < 1) e.studentCount = 'Enter student count'
+      if (!count || Number(count) < 1) e.studentCount = 'Enter user count'
       if (!billMonth) e.billingMonth = 'Select billing month'
     }
     return e
@@ -611,7 +611,7 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
           <div>
             <p style={{ margin:0, fontSize:15, fontWeight:700, color: C.textDark, fontFamily: FONT }}>Assign Subscription</p>
             <p style={{ margin:0, fontSize:12, color: C.textMuted, fontWeight:400, fontFamily: FONT }}>
-              Configure and assign a plan or add-on to a school
+              Configure and assign a plan or add-on to a company
             </p>
           </div>
         </div>
@@ -624,7 +624,7 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
 
           {/* SCHOOL */}
           <div style={{ marginBottom:22 }}>
-            <Label required>School</Label>
+            <Label required>Company</Label>
             <SchoolSelect value={selSchool} loading={loadingSchools} error={errors.school}
               options={schoolOpts}
               onChange={v => { setSelSchool(v); setCount(''); setCountSrc(null); setErrors(p => ({ ...p, school: undefined })) }} />
@@ -675,7 +675,7 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
                       borderRadius:8, padding:'6px 10px' }}>
                       <Users size={12} color={C.brand} />
                       <div>
-                        <p style={{ margin:0, fontSize:9, color: C.textMuted, lineHeight:1 }}>Students</p>
+                        <p style={{ margin:0, fontSize:9, color: C.textMuted, lineHeight:1 }}>Users</p>
                         <p style={{ margin:0, fontSize:14, fontWeight:800, color: C.brand, lineHeight:1.2 }}>
                           {Number(count).toLocaleString('en-IN')}
                         </p>
@@ -738,7 +738,7 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
                     <div>
                       <p style={{ margin:0, fontSize:13, fontWeight:700, color:'#4c1d95' }}>{planData.name}</p>
                       <p style={{ margin:0, fontSize:11, color: C.purple }}>
-                        +{(planData.studentLimit * addonQty).toLocaleString('en-IN')} students
+                        +{(planData.studentLimit * addonQty).toLocaleString('en-IN')} users
                         &nbsp;·&nbsp; ₹{(planData.price * addonQty).toLocaleString('en-IN')}
                       </p>
                     </div>
@@ -765,9 +765,9 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
               </div>
             ) : (
               <div style={{ display:'flex', flexDirection:'column', gap:14 }}>
-                {/* student count */}
+                {/* user count */}
                 <div>
-                  <Label required hint="(auto-fetched from school)">Student Count</Label>
+                  <Label required hint="(auto-fetched from company)">User Count</Label>
                   {loadingCount
                     ? <div style={{ height:38, border:`1.5px solid ${C.border}`, borderRadius:8,
                         background: C.bgSoft, display:'flex', alignItems:'center', gap:8, padding:'0 12px' }}>

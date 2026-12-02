@@ -1,4 +1,4 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 import { useState, useEffect, useCallback } from 'react'
 import {
   PieChart, Users, Zap, CreditCard, AlertTriangle,
@@ -59,7 +59,7 @@ const UsageBar = ({ used, total }) => {
   const pct = Math.min(Math.round((used / total) * 100), 100)
   const color = pct >= 90 ? '#dc2626' : pct >= 70 ? '#f59e0b' : '#16a34a'
   return (
-    <Tooltip title={`${used} / ${total} students (${pct}%)`}>
+    <Tooltip title={`${used} / ${total} users (${pct}%)`}>
       <div>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 2 }}>
           <span style={{ fontSize: 10, color: '#9ca3af' }}>{used} / {total}</span>
@@ -124,8 +124,8 @@ const PlanDistributionReport = () => {
       'Start Date':    r.currentPlan?.startDate ? dayjs(r.currentPlan.startDate).format('DD MMM YYYY') : '—',
       'End Date':      r.currentPlan?.endDate   ? dayjs(r.currentPlan.endDate).format('DD MMM YYYY')   : '—',
       'Days Left':     r.currentPlan?.endDate   ? Math.max(0, dayjs(r.currentPlan.endDate).diff(dayjs(), 'day')) : '—',
-      'Student Limit': r.totalStudentLimit || 0,
-      'Used Students': r.usedStudents || 0,
+      'User Limit': r.totalStudentLimit || 0,
+      'Used Users': r.usedStudents || 0,
       'Usage %':       r.totalStudentLimit > 0 ? `${Math.round((r.usedStudents / r.totalStudentLimit) * 100)}%` : 'Unlimited',
     }))
     const ws = XLSX.utils.json_to_sheet(rows)
@@ -201,7 +201,7 @@ const PlanDistributionReport = () => {
       },
     },
     {
-      title: 'Student Usage',
+      title: 'User Usage',
       align: 'center',
       render: (_, row) => (
         <UsageBar used={row.usedStudents || 0} total={row.totalStudentLimit || 0} />
@@ -241,7 +241,7 @@ const PlanDistributionReport = () => {
             <PieChart size={20} className="text-[#185FA5]" />
             Plan Distribution Report
           </h1>
-          <p className="text-sm text-gray-500">Which schools are on which plans, with student usage & expiry</p>
+          <p className="text-sm text-gray-500">Which schools are on which plans, with user usage & expiry</p>
         </div>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
           <button onClick={fetchData} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 8, border: '1px solid #e5e7eb', background: '#fff', cursor: 'pointer', fontSize: 13 }}>

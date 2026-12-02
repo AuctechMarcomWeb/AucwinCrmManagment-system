@@ -142,7 +142,7 @@ const LeadsListing = () => {
       },
     },
     {
-      title: 'School Name',
+      title: 'Company Name',
       key: 'schoolName',
       render: (_, row) =>
         row.status === 'COMPLETED' && row.schoolName
@@ -208,7 +208,7 @@ const LeadsListing = () => {
             Leads & Registrations
           </h1>
           <p className="text-sm text-gray-500">
-            Website registrations — OTP verified leads and completed schools
+            Website registrations — OTP verified leads and completed companies
           </p>
         </div>
         {/* Stats badges */}
@@ -315,7 +315,7 @@ const LeadsListing = () => {
               )}
               {deleteTarget.status === 'COMPLETED' && (
                 <p className="text-red-500 text-xs mt-2 font-medium">
-                  ⚠️ This is a completed school — deletion will be blocked by the server.
+                  ⚠️ This is a completed company — deletion will be blocked by the server.
                 </p>
               )}
             </div>

@@ -1,4 +1,4 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 import React, { useState, useEffect } from 'react'
 import {
   BookOpen, CheckCircle, Clock, AlertCircle, IndianRupee,
@@ -213,7 +213,7 @@ const SessionBillingPanel = ({ tenantId }) => {
           </div>
 
           {/* Restrictions banner — sirf tab jab FULLY_PAID nahi aur restriction active ho */}
-          {data.status !== 'FULLY_PAID' && (data.restrictions?.newAdmissionsDisabled || data.restrictions?.studentRegistrationDisabled) && (
+          {data.status !== 'FULLY_PAID' && (data.restrictions?.newAdmissionsDisabled || data.restrictions?.userRegistrationDisabled) && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-2.5 flex items-start gap-2 mb-3">
               <ShieldAlert size={14} className="text-red-600 mt-0.5 flex-shrink-0" />
               <p className="text-xs text-red-700 font-medium">

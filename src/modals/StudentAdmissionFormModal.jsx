@@ -1,4 +1,4 @@
-/* eslint-disable react/prop-types */
+﻿/* eslint-disable react/prop-types */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react-hooks/immutability */
 import React, { useContext, useEffect, useState } from 'react'
@@ -8,7 +8,7 @@ import { postRequest, putRequest, getRequest } from '../Helpers'
 import { SessionContext } from '../Context/Seesion'
 
 const getTodayDate = () => new Date().toISOString().split('T')[0]
-const StudentAdmissionFormModal = ({
+const UserAdmissionFormModal = ({
   isModalOpen,
   setIsModalOpen,
   modalData,
@@ -22,7 +22,7 @@ const StudentAdmissionFormModal = ({
     firstName: '',
     middleName: '',
     lastName: '',
-    studentAdhaarNumber: '',
+    userAdhaarNumber: '',
     fatherName: '',
     fatherAdhaarNumber: '',
     motherName: '',
@@ -30,7 +30,7 @@ const StudentAdmissionFormModal = ({
     phone: '',
     gender: '',
     currentClass: '',
-    studentType: '',
+    userType: '',
     registrationFee: '',
     paymentMode: '',
     address: '',
@@ -45,7 +45,7 @@ const StudentAdmissionFormModal = ({
     guardianPostalAddress: '',
   })
 
-  console.log('student reg', formData)
+  console.log('user reg', formData)
 
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
@@ -69,7 +69,7 @@ const StudentAdmissionFormModal = ({
         phone: modalData.phone || '',
         gender: modalData.gender,
         currentClass: modalData.currentClass?._id || '',
-        studentType: modalData.studentType,
+        userType: modalData.userType,
         registrationFee: modalData.registrationFee || '',
         paymentMode: modalData.paymentMode,
         address: modalData.address || '',
@@ -78,7 +78,7 @@ const StudentAdmissionFormModal = ({
         isEnroll: Boolean(modalData.isEnroll),
         transportRequired: modalData.transportRequired || '',
         transportStoppage: modalData.transportStoppage || '',
-        studentAdhaarNumber: modalData.studentAdhaarNumber || '',
+        userAdhaarNumber: modalData.userAdhaarNumber || '',
         fatherAdhaarNumber: modalData.fatherAdhaarNumber || '',
         motherName: modalData.motherName || '',
         motherAdhaarNumber: modalData.motherAdhaarNumber || '',
@@ -150,7 +150,7 @@ const StudentAdmissionFormModal = ({
     if (!formData.city) err.city = 'City is required'
     if (!formData.currentClass) err.currentClass = 'Expected class is required'
     if (!formData.paymentMode) err.paymentMode = 'Payment mode is required'
-    // if (!formData.studentAdhaarNumber) err.studentAdhaarNumber = 'Student Adhaar required'
+    // if (!formData.userAdhaarNumber) err.userAdhaarNumber = 'User Adhaar required'
     // if (!formData.fatherAdhaarNumber) err.fatherAdhaarNumber = 'Father Adhaar required'
     // if (!formData.motherAdhaarNumber) err.motherAdhaarNumber = 'Mother Adhaar required'
     // if (!formData.transportRequired) err.transportRequired = 'Transport Required is required'
@@ -168,7 +168,7 @@ const StudentAdmissionFormModal = ({
 
     setLoading(true)
     postRequest({
-      url: 'studentRegistrations',
+      url: 'userRegistrations',
       cred: formData,
     })
       .then((res) => {
@@ -189,7 +189,7 @@ const StudentAdmissionFormModal = ({
 
     setLoading(true)
     putRequest({
-      url: `studentRegistrations/${modalData?._id}`,
+      url: `userRegistrations/${modalData?._id}`,
       cred: formData,
     })
       .then((res) => {
@@ -220,7 +220,7 @@ const StudentAdmissionFormModal = ({
   return (
     <Modal
       destroyOnClose
-      title={modalData ? 'Edit Student Registration' : 'Add Student Registration'}
+      title={modalData ? 'Edit User Registration' : 'Add User Registration'}
       open={isModalOpen}
       footer={null}
       width={950}
@@ -285,7 +285,7 @@ const StudentAdmissionFormModal = ({
         </div>
 
         <div className="card mb-3">
-          <div className="card-header btn-primary !bg-[#0c3b73] text-white">Student Details</div>
+          <div className="card-header btn-primary !bg-[#0c3b73] text-white">User Details</div>
 
           <div className="card-body">
             <div className="row g-3">
@@ -325,20 +325,20 @@ const StudentAdmissionFormModal = ({
                 />
               </div>
               
-              {/* Student Adhaar */}
+              {/* User Adhaar */}
               {/* <div className={col}>
                 <label className="form-label">
                   Adhaar Number<span className="text-danger">*</span>
                 </label>
                 
                 <input
-                  name="studentAdhaarNumber"
-                  value={formData.studentAdhaarNumber || ''}
+                  name="userAdhaarNumber"
+                  value={formData.userAdhaarNumber || ''}
                   onChange={handleChange}
                   className="form-control form-control-sm"
-                  placeholder="Enter Student Adhaar"
+                  placeholder="Enter User Adhaar"
                 />
-                <div className="invalid-feedback">{errors.studentAdhaarNumber}</div>
+                <div className="invalid-feedback">{errors.userAdhaarNumber}</div>
               </div> */}
 
               <div className={col}>
@@ -691,4 +691,4 @@ const StudentAdmissionFormModal = ({
   )
 }
 
-export default StudentAdmissionFormModal
+export default UserAdmissionFormModal

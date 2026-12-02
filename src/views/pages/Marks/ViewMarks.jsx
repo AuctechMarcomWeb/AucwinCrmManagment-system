@@ -1,4 +1,4 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import Marksheet from './Marksheet'
@@ -19,13 +19,13 @@ const ViewMarks = () => {
   const [selectedItem, setSelectedItem] = useState(null)
   const [updateStatus, setUpdateStatus] = useState(false)
   const { currentSession, loading: sessionLoading } = useContext(SessionContext)
-  const [prefillStudent, setPrefillStudent] = useState(null)
+  const [prefillUser, setPrefillUser] = useState(null)
 
   const printRef = useRef()
 
   const handlePrint = useReactToPrint({
     contentRef: printRef,
-    documentTitle: `${data?.studentDetails?.name || 'Marksheet'}_Marksheet`,
+    documentTitle: `${data?.userDetails?.name || 'Marksheet'}_Marksheet`,
     pageStyle: `
       @page { 
         size: A4; 
@@ -48,7 +48,7 @@ const ViewMarks = () => {
     if (!id) return
     if (!currentSession?._id) return
     setLoading(true)
-    getRequest(`marks/getFullMarksheet?studentId=${id}&sessionId=${currentSession._id}`)
+    getRequest(`marks/getFullMarksheet?userId=${id}&sessionId=${currentSession._id}`)
       .then((res) => {
         setData(res.data.data)
       })
@@ -71,7 +71,7 @@ const ViewMarks = () => {
               <Layers className="text-[#e24028] w-5 h-5 sm:w-6 sm:h-6" />
               Marksheet
             </h1>
-            <p className="text-xs sm:text-sm text-gray-500">Manage marks and student details</p>
+            <p className="text-xs sm:text-sm text-gray-500">Manage marks and user details</p>
           </div>
 
           {/* ACTION BUTTONS */}
@@ -81,11 +81,11 @@ const ViewMarks = () => {
                 setModalTitle('add')
                 setSelectedItem(null)
                 setIsModalOpen(true)
-                setPrefillStudent({
+                setPrefillUser({
                   classId: data?.classId?._id || '',
                   sectionId: data?.sectionId?._id || '',
                   streamId: data?.streamId?._id || '',
-                  studentId: data?.studentDetails?.studentId || '',
+                  userId: data?.userDetails?.userId || '',
                 })
               }}
               className="bg-[#0c3b73] hover:bg-blue-600 text-white px-3 py-2 sm:px-4 sm:py-2 rounded flex items-center justify-center gap-2 text-sm w-full sm:w-auto"
@@ -140,7 +140,7 @@ const ViewMarks = () => {
         <div className="flex flex-col items-center justify-center py-16 text-center">
           <Empty />
 
-          <p className="text-sm text-gray-500 mb-4">This student does not have a marksheet yet.</p>
+          <p className="text-sm text-gray-500 mb-4">This user does not have a marksheet yet.</p>
         </div>
       ) : null}
 
@@ -154,7 +154,7 @@ const ViewMarks = () => {
           setModalData={setSelectedItem}
           setUpdateStatus={setUpdateStatus}
           data={data}
-          prefillStudent={prefillStudent} // 🔹 new prop
+          prefillUser={prefillUser} // 🔹 new prop
         />
       )}
     </div>

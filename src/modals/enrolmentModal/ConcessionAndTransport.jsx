@@ -1,4 +1,4 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 /* eslint-disable react/display-name */
 
 import React, { useState, forwardRef, useImperativeHandle, useEffect, useRef, useContext } from 'react'
@@ -11,8 +11,8 @@ import { SessionContext } from '../../Context/Seesion'
 const ConcessionAndTransport = forwardRef(({ modalData, onChange }, ref) => {
   const [errors, setErrors] = useState({})
   const [classes, setClasses] = useState([])
-  const [students, setStudents] = useState([])
-  const [loadingStudents, setLoadingStudents] = useState(false)
+  const [users, setUsers] = useState([])
+  const [loadingUsers, setLoadingUsers] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [documentOptions, setDocumentOptions] = useState([])
   const [uploadingDocs, setUploadingDocs] = useState([])
@@ -33,7 +33,7 @@ const ConcessionAndTransport = forwardRef(({ modalData, onChange }, ref) => {
   const [siblingSelectionSection, setSiblingSelectionSection] = useState('')
   const [sections, setSections] = useState([])
   const [siblingInput, setSiblingInput] = useState({
-    siblingStudentId: '',
+    siblingUserId: '',
     name: '',
     class: '',
     section: '',
@@ -44,7 +44,7 @@ const ConcessionAndTransport = forwardRef(({ modalData, onChange }, ref) => {
 
   const [siblings, setSiblings] = useState([])
   const [editingSiblingIndex, setEditingSiblingIndex] = useState(null)
-  const [selectedSiblingStudentId, setSelectedSiblingStudentId] = useState('')
+  const [selectedSiblingUserId, setSelectedSiblingUserId] = useState('')
 
   // ✅ SEPARATE STATE for documents
   const [documentInput, setDocumentInput] = useState({
@@ -97,33 +97,33 @@ const ConcessionAndTransport = forwardRef(({ modalData, onChange }, ref) => {
   /* ================= FETCH STUDENTS ================= */
   useEffect(() => {
     if (!siblingSelectionClass || !siblingSelectionSection) {
-      setStudents([])
+      setUsers([])
       return
     }
 
-    const fetchStudents = async () => {
+    const fetchUsers = async () => {
       try {
-        setLoadingStudents(true)
+        setLoadingUsers(true)
         const res = await getRequest(
-          `studentEnrollment?isPagination=false&classId=${siblingSelectionClass}&sectionId=${siblingSelectionSection}`,
+          `userEnrollment?isPagination=false&classId=${siblingSelectionClass}&sectionId=${siblingSelectionSection}`,
         )
-        const list = res?.data?.data?.students || []
-        const filteredStudents = list.filter((stu) => {
+        const list = res?.data?.data?.users || []
+        const filteredUsers = list.filter((stu) => {
           return (
             stu?.currentClass?._id === siblingSelectionClass &&
             stu?.currentSection?._id === siblingSelectionSection
           )
         })
-        setStudents(filteredStudents)
+        setUsers(filteredUsers)
       } catch (err) {
-        console.error('Student fetch error:', err)
-        setStudents([])
+        console.error('User fetch error:', err)
+        setUsers([])
       } finally {
-        setLoadingStudents(false)
+        setLoadingUsers(false)
       }
     }
 
-    fetchStudents()
+    fetchUsers()
   }, [siblingSelectionClass, siblingSelectionSection])
 
   /* ================== FORM DATA HANDLER ================== */
@@ -162,7 +162,7 @@ const ConcessionAndTransport = forwardRef(({ modalData, onChange }, ref) => {
     })
     setSiblingSelectionClass('')
     setSiblingSelectionSection('')
-    setSelectedSiblingStudentId('')
+    setSelectedSiblingUserId('')
   }
 
   const editSibling = (index) => {
@@ -171,12 +171,12 @@ const ConcessionAndTransport = forwardRef(({ modalData, onChange }, ref) => {
     setEditingSiblingIndex(index)
     setSiblingSelectionClass(sib.classId || '')
     setSiblingSelectionSection(sib.sectionId || '')
-    // ✅ IMPORTANT: student dropdown value
-    setSelectedSiblingStudentId(sib.siblingStudentId || '')
+    // ✅ IMPORTANT: user dropdown value
+    setSelectedSiblingUserId(sib.siblingUserId || '')
 
     // input values
     setSiblingInput({
-      siblingStudentId: sib.siblingStudentId,
+      siblingUserId: sib.siblingUserId,
       name: sib.name,
       fatherName: sib.fatherName,
       class: sib.class,
@@ -206,7 +206,7 @@ const ConcessionAndTransport = forwardRef(({ modalData, onChange }, ref) => {
 
   // useEffect(() => {
   //   const fetchDocuments = async () => {
-  //     const res = await getRequest('documents?category=Student&isPagination=false&isActive=true')
+  //     const res = await getRequest('documents?category=User&isPagination=false&isActive=true')
   //     setDocumentOptions(res?.data?.data?.documents || [])
   //   }
   //   fetchDocuments()
@@ -218,7 +218,7 @@ const ConcessionAndTransport = forwardRef(({ modalData, onChange }, ref) => {
     const fetchDocuments = async () => {
       try {
         const res = await getRequest(
-          `documents?category=Student&session=${currentSession._id}&isPagination=false&isActive=true`,
+          `documents?category=User&session=${currentSession._id}&isPagination=false&isActive=true`,
         )
         setDocumentOptions(res?.data?.data?.documents || [])
       } catch (err) {
@@ -236,16 +236,16 @@ const ConcessionAndTransport = forwardRef(({ modalData, onChange }, ref) => {
     // ✅ Prefill siblings with all fields
     if (modalData.sibling && Array.isArray(modalData.sibling) && modalData.sibling.length > 0) {
       const mappedSiblings = modalData.sibling.map((sib) => {
-        const student = sib.siblingStudentId || {}
+        const user = sib.siblingUserId || {}
 
         return {
-          siblingStudentId: student._id || '',
+          siblingUserId: user._id || '',
 
-          // ✅ NAME from populated student
-          name: `${student.firstName || ''} ${student.lastName || ''}`.trim(),
+          // ✅ NAME from populated user
+          name: `${user.firstName || ''} ${user.lastName || ''}`.trim(),
 
           // ✅ FATHER NAME
-          fatherName: student.fatherName || '',
+          fatherName: user.fatherName || '',
 
           // ✅ Class / Section
           class: sib.class?.name || '',
@@ -294,7 +294,7 @@ const ConcessionAndTransport = forwardRef(({ modalData, onChange }, ref) => {
     onChange?.({
       ...formData,
       sibling: siblings.map((sib) => ({
-        siblingStudentId: sib.siblingStudentId,
+        siblingUserId: sib.siblingUserId,
         name: sib.name, // ✅
         fatherName: sib.fatherName,
         class: sib.classId,
@@ -311,7 +311,7 @@ const ConcessionAndTransport = forwardRef(({ modalData, onChange }, ref) => {
 
       // ✅ Send only IDs in payload
       const siblingsPayload = siblings.map((sib) => ({
-        siblingStudentId: sib.siblingStudentId,
+        siblingUserId: sib.siblingUserId,
 
         class: sib.classId,
         section: sib.sectionId,
@@ -547,32 +547,32 @@ const ConcessionAndTransport = forwardRef(({ modalData, onChange }, ref) => {
                   </select>
                 </div>
 
-                {/* Student */}
+                {/* User */}
                 <div className="col-md-4">
-                  <label className="form-label">Student Name</label>
+                  <label className="form-label">User Name</label>
                   <select
                     className="form-select form-select-sm"
-                    value={selectedSiblingStudentId}
+                    value={selectedSiblingUserId}
                     onChange={(e) => {
                       const value = e.target.value
-                      setSelectedSiblingStudentId(value)
+                      setSelectedSiblingUserId(value)
 
-                      const student = students.find((s) => s._id === value)
-                      if (!student) return
+                      const user = users.find((s) => s._id === value)
+                      if (!user) return
 
                       setSiblingInput((prev) => ({
                         ...prev,
-                        siblingStudentId: student._id,
-                        name: `${student.firstName} ${student.lastName}`,
-                        fatherName: student.fatherName || '',
+                        siblingUserId: user._id,
+                        name: `${user.firstName} ${user.lastName}`,
+                        fatherName: user.fatherName || '',
                       }))
                     }}
-                    disabled={!students.length}
+                    disabled={!users.length}
                   >
-                    <option value="">Select Student</option>
-                    {students.map((s) => (
+                    <option value="">Select User</option>
+                    {users.map((s) => (
                       <option key={s._id} value={s._id}>
-                        {s.studentId} | {s.firstName} {s.lastName} | {s.fatherName}
+                        {s.userId} | {s.firstName} {s.lastName} | {s.fatherName}
                       </option>
                     ))}
                   </select>

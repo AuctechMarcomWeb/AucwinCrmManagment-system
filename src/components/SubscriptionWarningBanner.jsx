@@ -1,4 +1,4 @@
-/**
+﻿/**
  * SubscriptionWarningBanner
  *
  * Displays a sticky top banner for the highest-priority active subscription warning.
@@ -11,10 +11,10 @@
  *  4. SESSION_BILLING_OVERDUE
  *  5. ADMISSIONS_RESTRICTED — new admissions blocked
  *  6. REGISTRATION_RESTRICTED
- *  7. LIMIT_CRITICAL        — 90%+ students enrolled
+ *  7. LIMIT_CRITICAL        — 90%+ users enrolled
  *  8. TRIAL_EXPIRING_SOON
  *  9. EXPIRING_SOON         — plan expiring in ≤ 30 days
- * 10. LIMIT_WARNING         — 70–89% students enrolled
+ * 10. LIMIT_WARNING         — 70–89% users enrolled
  * 11. PAYMENT_UNPAID
  */
 
@@ -107,21 +107,21 @@ const WARNINGS = {
     Icon: IconLock,
     priority: 5,
     message: () =>
-      'New student admissions are currently blocked due to pending subscription payments. Please contact your administrator.',
+      'New user admissions are currently blocked due to pending subscription payments. Please contact your administrator.',
   },
   REGISTRATION_RESTRICTED: {
     bg: '#fff7ed', border: '#fdba74', textColor: '#7c2d12',
     Icon: IconLock,
     priority: 6,
     message: () =>
-      'New student registrations are currently blocked due to pending subscription payments. Please contact your administrator.',
+      'New user registrations are currently blocked due to pending subscription payments. Please contact your administrator.',
   },
   LIMIT_CRITICAL: {
     bg: '#fff7ed', border: '#fdba74', textColor: '#7c2d12',
     Icon: IconUsers,
     priority: 7,
     message: (d) =>
-      `Student enrollment is almost at capacity — ${d.usedStudents ?? 0} of ${d.totalStudentLimit ?? 0} seats used (${d.usagePercent ?? 0}%). Contact your administrator to upgrade the plan.`,
+      `User enrollment is almost at capacity — ${d.usedStudents ?? 0} of ${d.totalStudentLimit ?? 0} seats used (${d.usagePercent ?? 0}%). Contact your administrator to upgrade the plan.`,
   },
   TRIAL_EXPIRING_SOON: {
     bg: '#fffbeb', border: '#fde68a', textColor: '#78350f',
@@ -142,7 +142,7 @@ const WARNINGS = {
     Icon: IconUsers,
     priority: 10,
     message: (d) =>
-      `${d.usagePercent ?? 0}% of your student seats are filled (${d.usedStudents ?? 0}/${d.totalStudentLimit ?? 0}). Consider requesting a plan upgrade soon.`,
+      `${d.usagePercent ?? 0}% of your user seats are filled (${d.usedStudents ?? 0}/${d.totalStudentLimit ?? 0}). Consider requesting a plan upgrade soon.`,
   },
   PAYMENT_UNPAID: {
     bg: '#fff7ed', border: '#fdba74', textColor: '#7c2d12',

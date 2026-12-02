@@ -1,11 +1,11 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 /**
  * SubscriptionStatusPanel
  *
  * Chargebee / Stripe billing dashboard jaise — ek hi nazar mein admin dekh sake:
  *  • Plan active hai ya expired / no plan
  *  • Addon count + breakdown
- *  • Student capacity usage (progress bar)
+ *  • User capacity usage (progress bar)
  *  • Price breakdown (base + addons)
  *  • Days remaining badge
  *  • Quick action buttons (Assign Plan / Add Addon)
@@ -113,7 +113,7 @@ const AddonRow = ({ addon, planCycle }) => {
       </div>
       <div className="flex items-center gap-3 flex-shrink-0 ml-2">
         <span className="text-[11px] text-purple-600 font-semibold">
-          +{fmt(addon.studentLimit * (addon.quantity || 1))} students
+          +{fmt(addon.studentLimit * (addon.quantity || 1))} users
         </span>
         <div className="text-right">
           <span className="text-[11px] text-purple-700 font-bold">{fmtRs(effPrice)}</span>
@@ -249,7 +249,7 @@ const SubscriptionStatusPanel = ({ tenantId, onAssignPlan, onAddAddon }) => {
           <div>
             <h3 className="text-sm font-semibold text-slate-800">Subscription</h3>
             <p className="text-xs text-slate-400">
-              {plan.billingCycle} · {plan.pricingModel === 'PER_STUDENT' ? 'Per-Student' : 'Fixed'}
+              {plan.billingCycle} · {plan.pricingModel === 'PER_STUDENT' ? 'Per-User' : 'Fixed'}
             </p>
           </div>
         </div>
@@ -297,11 +297,11 @@ const SubscriptionStatusPanel = ({ tenantId, onAssignPlan, onAddAddon }) => {
         </div>
       )}
 
-      {/* ── Student Capacity Usage ───────────────────────────── */}
+      {/* ── User Capacity Usage ───────────────────────────── */}
       <div className="px-3 py-3 rounded-xl bg-blue-50 border border-blue-100">
         <div className="flex items-center gap-2 mb-2.5">
           <Users size={13} className="text-blue-600" />
-          <span className="text-xs font-semibold text-blue-800">Student Capacity</span>
+          <span className="text-xs font-semibold text-blue-800">User Capacity</span>
           {hasAddon && (
             <Tooltip title={`Base: ${fmt(baseCapacity)} + Addons: ${fmt(addonCapacity)}`}>
               <span className="text-[10px] bg-purple-100 text-purple-700 border border-purple-200 px-1.5 py-0.5 rounded-full font-bold cursor-help">

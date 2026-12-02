@@ -1,4 +1,4 @@
-/* eslint-disable react/display-name */
+﻿/* eslint-disable react/display-name */
 import React, {
   useState,
   forwardRef,
@@ -31,7 +31,7 @@ const SchoolInformation = forwardRef(({ modalData, onChange, basicData }, ref) =
 
   const [formData, setFormData] = useState({
     previousSchool: '',
-    studentType: '',
+    userType: '',
     medium: '',
     currentClass: '',
     admissionClass: '',
@@ -281,7 +281,7 @@ const SchoolInformation = forwardRef(({ modalData, onChange, basicData }, ref) =
       currentClass: currentClassId,
       currentSection: modalData.currentSection?._id || modalData.currentSection || '',
       medium: modalData.medium || '',
-      studentType: modalData.studentType || '',
+      userType: modalData.userType || '',
       admissionDate: getValidDate(modalData.admissionDate),
       status: modalData.status || 'Studying',
       remark: modalData.remark || '',
@@ -308,7 +308,7 @@ const SchoolInformation = forwardRef(({ modalData, onChange, basicData }, ref) =
         currentSection: formData.currentSection,
         medium: formData.medium,
         stream: formData.stream,
-        studentType: formData.studentType,
+        userType: formData.userType,
         admissionDate: formData.admissionDate,
         status: formData.status,
         remark: formData.remark,

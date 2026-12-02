@@ -1,4 +1,4 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 import React, { useContext, useEffect, useState } from 'react'
 import { Layers, Edit, Trash2, Plus, AlertTriangle, Eye, Upload } from 'lucide-react'
 import { deleteRequest, getRequest, putRequest } from '../../../Helpers'
@@ -22,7 +22,7 @@ const Marks = () => {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [selectedItem, setSelectedItem] = useState(null)
-  const [prefillStudent, setPrefillStudent] = useState(null)
+  const [prefillUser, setPrefillUser] = useState(null)
   const [csvModalOpen, setCsvModalOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [filters, setFilters] = useState({
@@ -52,7 +52,7 @@ const Marks = () => {
 
     getRequest(`marks/getClassWiseMarksSummary?${query}`)
       .then((res) => {
-        const responseData = res?.data?.data?.students || []
+        const responseData = res?.data?.data?.users || []
         setData(responseData)
         setTotal(responseData.length)
       })
@@ -75,7 +75,7 @@ const Marks = () => {
       .catch((err) => toast.error(err?.response?.data?.message || 'Delete failed'))
       .finally(() => setLoading(false))
   }
-  const getStudentFullName = (item) => {
+  const getUserFullName = (item) => {
     return item?.name || '-'
   }
 
@@ -143,7 +143,7 @@ const Marks = () => {
             <button
               onClick={() => {
                 setSelectedItem(null)
-                setPrefillStudent(null)
+                setPrefillUser(null)
                 setIsModalOpen(true)
               }}
               className="bg-[#0c3b73] hover:bg-blue-600 text-white 
@@ -179,7 +179,7 @@ const Marks = () => {
             <thead className="bg-gray-200 text-gray-700">
               <tr>
                 <th className="px-3 py-2 text-sm text-center">Sr. No.</th>
-                <th className="px-3 py-2 text-sm text-center">Student Name</th>
+                <th className="px-3 py-2 text-sm text-center">User Name</th>
                 <th className="px-3 py-2 text-sm text-center">Class</th>
                 <th className="px-3 py-2 text-sm text-center">Section</th>
                 <th className="px-3 py-2 text-sm text-center">Streams</th>
@@ -204,9 +204,9 @@ const Marks = () => {
                   <tr key={index} className="border-t hover:bg-gray-50">
                     <td className="border px-3 py-2 text-center">{index + 1}</td>
 
-                    {/* Student Name */}
+                    {/* User Name */}
                     <td className="border px-3 py-2 text-center">
-                      <div className="font-semibold text-gray-800">{getStudentFullName(item)}</div>
+                      <div className="font-semibold text-gray-800">{getUserFullName(item)}</div>
 
                       <div className="text-xs text-gray-500">{getRelationText(item)}</div>
                     </td>
@@ -247,7 +247,7 @@ const Marks = () => {
                     {/* Action */}
                     <td className="border px-3 py-2 text-center">
                       <button
-                        onClick={() => navigate(`/marks/viewMarks/${item.studentId}`)}
+                        onClick={() => navigate(`/marks/viewMarks/${item.userId}`)}
                         className="text-green-600 hover:bg-green-600 hover:text-white p-2 rounded"
                       >
                         <Eye size={16} />
@@ -293,8 +293,8 @@ const Marks = () => {
           modalData={selectedItem}
           setModalData={setSelectedItem}
           setUpdateStatus={setUpdateStatus}
-          prefillStudent={prefillStudent}
-          setPrefillStudent={setPrefillStudent}
+          prefillUser={prefillUser}
+          setPrefillUser={setPrefillUser}
         />
       )}
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+﻿import React, { useState, useEffect, useCallback } from 'react'
 import {
   BarChart2, Download, CheckCircle, XCircle, Clock, AlertCircle,
   IndianRupee, School, TrendingUp, Filter, X,
@@ -61,7 +61,7 @@ const StatusBadge = ({ status }) => {
 
 /* ═══════════════════════════════════════════════
    GENERATE BILLS MODAL
-   — fetches all active schools + their live student
+   — fetches all active schools + their live user
      counts, shows preview, then sends to backend
 ═══════════════════════════════════════════════ */
 const GenerateBillsModal = ({ open, onClose, onSuccess }) => {
@@ -86,7 +86,7 @@ const GenerateBillsModal = ({ open, onClose, onSuccess }) => {
     if (!open) { setStep('config'); setPreview([]); setGeneratedResult(null) }
   }, [open])
 
-  /* Step 1 → Step 2: Fetch all schools + their live student counts + subscription addons */
+  /* Step 1 → Step 2: Fetch all schools + their live user counts + subscription addons */
   const handlePreview = async () => {
     setLoadingPreview(true)
     try {
@@ -99,16 +99,16 @@ const GenerateBillsModal = ({ open, onClose, onSuccess }) => {
       setPricingConfig(cfg)
 
       // Fetch all active schools
-      const schoolsRes = await getRequest('schools?isPagination=false&isActive=true')
+      const schoolsRes = await getRequest('platform/companies?isPagination=false&isActive=true')
       const schools = schoolsRes?.data?.data?.tenants || []
 
-      // For each school fetch student count + subscription addons concurrently
+      // For each school fetch user count + subscription addons concurrently
       const rows = await Promise.all(
         schools.map(async (school) => {
           try {
             const [detailRes] = await Promise.all([
-              getRequest(`schools/${school._id}`),
-              // prefetch ignored — recalculated below with real student count
+              getRequest(`platform/companies/${school._id}`),
+              // prefetch ignored — recalculated below with real user count
               Promise.resolve(null),
             ])
 
@@ -160,7 +160,7 @@ const GenerateBillsModal = ({ open, onClose, onSuccess }) => {
     }
   }
 
-  /* Allow admin to override individual student count — re-fetch preview from backend */
+  /* Allow admin to override individual user count — re-fetch preview from backend */
   const updateCount = async (id, val) => {
     const count = Number(val) || 0
     // Optimistically update count first
@@ -252,7 +252,7 @@ const GenerateBillsModal = ({ open, onClose, onSuccess }) => {
           <div>
             <p className="text-sm font-semibold text-gray-800">Generate Monthly Bills</p>
             <p className="text-xs text-gray-400 font-normal">
-              Auto-fetch student counts from all schools and create billing records
+              Auto-fetch user counts from all schools and create billing records
             </p>
           </div>
         </div>
@@ -292,7 +292,7 @@ const GenerateBillsModal = ({ open, onClose, onSuccess }) => {
             <div className="bg-blue-50 border border-blue-100 rounded-lg p-3 flex gap-2">
               <Info size={14} className="text-blue-500 mt-0.5 flex-shrink-0" />
               <p className="text-xs text-blue-700">
-                This will fetch <strong>live student counts</strong> from each school's LMS,
+                This will fetch <strong>live user counts</strong> from each school's LMS,
                 calculate the price using current pricing rules, and create pending billing
                 records for all active schools in one click.
               </p>
@@ -345,7 +345,7 @@ const GenerateBillsModal = ({ open, onClose, onSuccess }) => {
                 <p className="text-lg font-bold text-[#0c3b73]">{preview.length}</p>
               </div>
               <div className="bg-violet-50 border border-violet-100 rounded-lg p-3 text-center">
-                <p className="text-xs text-gray-500">Total Students</p>
+                <p className="text-xs text-gray-500">Total Users</p>
                 <p className="text-lg font-bold text-violet-700">
                   {preview.reduce((s, r) => s + r.studentCount, 0).toLocaleString('en-IN')}
                 </p>
@@ -359,7 +359,7 @@ const GenerateBillsModal = ({ open, onClose, onSuccess }) => {
             </div>
 
             <p className="text-xs text-gray-400 mb-2 flex items-center gap-1">
-              <Info size={11} /> You can override student counts below before generating.
+              <Info size={11} /> You can override user counts below before generating.
             </p>
 
             {/* School preview table */}
@@ -368,7 +368,7 @@ const GenerateBillsModal = ({ open, onClose, onSuccess }) => {
                 <thead className="sticky top-0">
                   <tr style={{ backgroundColor: '#0c3b73' }}>
                     <th className="text-left text-white px-3 py-2 font-medium">School</th>
-                    <th className="text-center text-white px-3 py-2 font-medium w-32">Students (live)</th>
+                    <th className="text-center text-white px-3 py-2 font-medium w-32">Users (live)</th>
                     <th className="text-center text-white px-3 py-2 font-medium w-28">Sub. Addons</th>
                     <th className="text-right text-white px-3 py-2 font-medium w-28">Amount</th>
                   </tr>
@@ -622,7 +622,7 @@ const BillingReport = () => {
 
   /* ── Fetch schools ── */
   useEffect(() => {
-    getRequest('schools?isPagination=false')
+    getRequest('platform/companies?isPagination=false')
       .then((res) => setSchools(res?.data?.data?.tenants || []))
       .catch(() => {})
   }, [])
@@ -686,7 +686,7 @@ const BillingReport = () => {
       'School': row.tenantDetails?.schoolName || '—',
       'Subdomain': row.tenantDetails?.subdomain || '—',
       'Month': row.billingMonth || '—',
-      'Students': row.studentCount || 0,
+      'Users': row.studentCount || 0,
       'Amount (₹)': row.totalAmount || 0,
       'Status': row.status || '—',
       'Due Date': row.dueDate ? dayjs(row.dueDate).format('DD MMM YYYY') : '—',
@@ -717,7 +717,7 @@ const BillingReport = () => {
     }
     doc.autoTable({
       startY: 28,
-      head: [['Sr', 'School', 'Month', 'Students', 'Amount', 'Status', 'Due Date', 'Paid Date']],
+      head: [['Sr', 'School', 'Month', 'Users', 'Amount', 'Status', 'Due Date', 'Paid Date']],
       body: data.map((row, i) => [
         i + 1,
         row.tenantDetails?.schoolName || '—',
@@ -777,7 +777,7 @@ const BillingReport = () => {
       ) : '—',
     },
     {
-      title: 'Students',
+      title: 'Users',
       dataIndex: 'studentCount',
       align: 'center',
       render: (v) => <span className="text-sm font-medium text-gray-700">{v ?? '—'}</span>,

@@ -1,4 +1,4 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 /* eslint-disable react/react-in-jsx-scope */
 
 import { useEffect, useState } from 'react'
@@ -213,7 +213,7 @@ export default function Dashboard() {
 
   const fetchData = async () => {
     try {
-      const res = await getRequest(`schools/${id}`)
+      const res = await getRequest(`platform/companies/${id}`)
       setApiData(res?.data?.data || null)
     } catch (err) {
       console.log(err)
@@ -260,8 +260,8 @@ export default function Dashboard() {
   const { tenant, stats, session, subscription, credentials } = apiData
 
   const totalStudents = stats?.totalStudents || 0
-  const maleStudents = stats?.totalMStudents || 0
-  const femaleStudents = stats?.totalFStudents || 0
+  const maleUsers = stats?.totalMUsers || 0
+  const femaleUsers = stats?.totalFUsers || 0
   const totalTeachers = stats?.totalTeachers || 0
   const totalClasses = stats?.totalClasses || 0
   const totalSections = stats?.totalSections || 0
@@ -334,11 +334,11 @@ export default function Dashboard() {
 
           {/* STUDENTS */}
           <StatCard
-            title="Students"
+            title="Users"
             value={totalStudents}
             icon={GraduationCap}
             color="#0F3B73"
-            subtitle={`${maleStudents} Male · ${femaleStudents} Female`}
+            subtitle={`${maleUsers} Male · ${femaleUsers} Female`}
           />
 
           {/* TEACHERS */}
@@ -453,13 +453,13 @@ export default function Dashboard() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 <div className="rounded-2xl bg-slate-50 p-2 text-center">
                   <Users className="w-7 h-7 text-blue-600 mx-auto mb-1" />
-                  <p className="text-2xl font-medium text-slate-800">{maleStudents}</p>
-                  <p className="text-xs font-medium text-slate-500 mt-1">Male Students</p>
+                  <p className="text-2xl font-medium text-slate-800">{maleUsers}</p>
+                  <p className="text-xs font-medium text-slate-500 mt-1">Male Users</p>
                 </div>
                 <div className="rounded-2xl bg-slate-50 p-2 text-center">
                   <Users className="w-7 h-7 text-pink-600 mx-auto mb-1" />
-                  <p className="text-2xl font-medium text-slate-800">{femaleStudents}</p>
-                  <p className="text-xs font-medium text-slate-500 mt-2">Female Students</p>
+                  <p className="text-2xl font-medium text-slate-800">{femaleUsers}</p>
+                  <p className="text-xs font-medium text-slate-500 mt-2">Female Users</p>
                 </div>
                 <div className="rounded-2xl bg-slate-50 p-2 text-center">
                   <Layers3 className="w-7 h-7 text-amber-600 mx-auto mb-1" />

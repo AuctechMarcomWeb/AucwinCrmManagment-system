@@ -1,4 +1,4 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 import React, { useContext, useEffect, useState } from "react";
 import {
   Modal,
@@ -38,7 +38,7 @@ export default function MarkAttendanceModal({ open, onClose }) {
 
   /* ------------------ STATES ------------------ */
   const [loading, setLoading] = useState(false);
-  const [studentsLoading, setStudentsLoading] = useState(false);
+  const [usersLoading, setUsersLoading] = useState(false);
   const [sessions, setSessions] = useState([]);
   const [classes, setClasses] = useState([]);
   const [sections, setSections] = useState([]);
@@ -46,7 +46,7 @@ export default function MarkAttendanceModal({ open, onClose }) {
   const { currentSession, sessionsList } = useContext(SessionContext)
   const [classId, setClassId] = useState(null);
   const [sectionId, setSectionId] = useState(null);
-  const [students, setStudents] = useState([]);
+  const [users, setUsers] = useState([]);
   const [attendanceMap, setAttendanceMap] = useState({});
 
   const currentMonth = new Date().getMonth() + 1;
@@ -107,17 +107,17 @@ export default function MarkAttendanceModal({ open, onClose }) {
     }
 
     try {
-      setStudentsLoading(true);
+      setUsersLoading(true);
 
       const enrollRes = await getRequest(
-        `studentEnrollment?session=${sessionId}&currentClass=${classId}&currentSection=${sectionId}&isPagination=true`
+        `userEnrollment?session=${sessionId}&currentClass=${classId}&currentSection=${sectionId}&isPagination=true`
       );
 
-      const enrolled = enrollRes?.data?.data?.students || [];
+      const enrolled = enrollRes?.data?.data?.users || [];
 
-      const mappedStudents = enrolled.map((s) => ({
+      const mappedUsers = enrolled.map((s) => ({
         key: s._id,
-        studentId: s._id,
+        userId: s._id,
         roll: s.rollNumber || "-",
         name: `${s.firstName} ${s.middleName || ""} ${s.lastName}`.trim(),
         father: s.fatherName || "-",
@@ -125,28 +125,28 @@ export default function MarkAttendanceModal({ open, onClose }) {
         sectionName: s.currentSection?.name || "-",
       }));
 
-      setStudents(mappedStudents);
+      setUsers(mappedUsers);
       setAttendanceMap({});
     } catch (err) {
       console.error(err);
-      message.error("Failed to load students");
+      message.error("Failed to load users");
     } finally {
-      setStudentsLoading(false);
+      setUsersLoading(false);
     }
   };
 
   /* ------------------ ATTENDANCE CHANGE ------------------ */
-  const handleAttendanceChange = (studentId, status) => {
+  const handleAttendanceChange = (userId, status) => {
     setAttendanceMap((prev) => ({
       ...prev,
-      [studentId]: status,
+      [userId]: status,
     }));
   };
 
   /* ------------------ SUBMIT ------------------ */
   const handleSubmit = async () => {
-    if (!students.length) {
-      message.warning("No students to mark attendance");
+    if (!users.length) {
+      message.warning("No users to mark attendance");
       return;
     }
 
@@ -155,9 +155,9 @@ export default function MarkAttendanceModal({ open, onClose }) {
       classId,
       sectionId,
       date: attendanceDate.format("YYYY-MM-DD"),
-      attendance: students.map((s) => ({
-        studentId: s.studentId,
-        status: attendanceMap[s.studentId] || "A",
+      attendance: users.map((s) => ({
+        userId: s.userId,
+        status: attendanceMap[s.userId] || "A",
       })),
     };
 
@@ -188,21 +188,21 @@ export default function MarkAttendanceModal({ open, onClose }) {
 
   /* ------------------ STATS ------------------ */
   const stats = {
-    total: students.length,
+    total: users.length,
     present: Object.values(attendanceMap).filter(s => s === 'P').length,
     absent: Object.values(attendanceMap).filter(s => s === 'A').length,
     holiday: Object.values(attendanceMap).filter(s => s === 'H').length,
-    unmarked: students.length - Object.keys(attendanceMap).length,
+    unmarked: users.length - Object.keys(attendanceMap).length,
   };
 
   /* ------------------ QUICK ACTIONS ------------------ */
   const markAllAs = (status) => {
     const newMap = {};
-    students.forEach(s => {
-      newMap[s.studentId] = status;
+    users.forEach(s => {
+      newMap[s.userId] = status;
     });
     setAttendanceMap(newMap);
-    message.success(`All students marked as ${status === 'P' ? 'Present' : status === 'A' ? 'Absent' : 'Holiday'}`);
+    message.success(`All users marked as ${status === 'P' ? 'Present' : status === 'A' ? 'Absent' : 'Holiday'}`);
   };
 
   /* ------------------ TABLE COLUMNS ------------------ */
@@ -215,7 +215,7 @@ export default function MarkAttendanceModal({ open, onClose }) {
       render: (text) => <span className="font-semibold text-gray-700 bg-gray-50 px-2 py-1 rounded">{text}</span>
     },
     {
-      title: <span className="font-semibold text-gray-600">Student Name</span>,
+      title: <span className="font-semibold text-gray-600">User Name</span>,
       dataIndex: "name",
       width: 200,
       render: (text) => <span className="font-medium text-gray-800">{text}</span>
@@ -249,9 +249,9 @@ export default function MarkAttendanceModal({ open, onClose }) {
           options={STATUS_OPTIONS}
           optionType="button"
           buttonStyle="solid"
-          value={attendanceMap[record.studentId]}
+          value={attendanceMap[record.userId]}
           onChange={(e) =>
-            handleAttendanceChange(record.studentId, e.target.value)
+            handleAttendanceChange(record.userId, e.target.value)
           }
           className="custom-radio-group"
         />
@@ -274,7 +274,7 @@ export default function MarkAttendanceModal({ open, onClose }) {
               </div>
               <div>
                 <h2 className="text-lg font-bold text-gray-800 m-0">Mark Daily Attendance</h2>
-                <p className="text-sm font-[400] text-gray-500 m-0">Record student attendance for today</p>
+                <p className="text-sm font-[400] text-gray-500 m-0">Record user attendance for today</p>
               </div>
             </div>
 
@@ -331,7 +331,7 @@ export default function MarkAttendanceModal({ open, onClose }) {
 
           {/* <div className="flex items-center gap-2 mb-2">
             <Filter className="text-red-500" size={18} />
-            <h3 className="text-base font-semibold text-gray-800 m-0">Filter Students</h3>
+            <h3 className="text-base font-semibold text-gray-800 m-0">Filter Users</h3>
           </div> */}
 
 
@@ -350,7 +350,7 @@ export default function MarkAttendanceModal({ open, onClose }) {
                 onChange={(val) => {
                   setClassId(val);
                   setSectionId(null);
-                  setStudents([]);
+                  setUsers([]);
                 }}
                 allowClear
                 size="medium"
@@ -443,9 +443,9 @@ export default function MarkAttendanceModal({ open, onClose }) {
         </div>
 
         {/* TABLE */}
-        <Spin spinning={studentsLoading} tip="Loading students...">
+        <Spin spinning={usersLoading} tip="Loading users...">
           {/* QUICK ACTIONS */}
-          {students.length > 0 && (
+          {users.length > 0 && (
             <div className="flex items-center justify-between mb-3 px-2">
               <div className="flex gap-2">
                 <Button
@@ -482,16 +482,16 @@ export default function MarkAttendanceModal({ open, onClose }) {
             </div>
           )}
 
-          {students.length === 0 && !studentsLoading ? (
+          {users.length === 0 && !usersLoading ? (
             <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
               <Users className="mx-auto text-gray-400 mb-3" size={48} />
-              <p className="text-gray-500 font-medium">No students found</p>
-              <p className="text-sm text-gray-400">Please select filters and click Apply to load students</p>
+              <p className="text-gray-500 font-medium">No users found</p>
+              <p className="text-sm text-gray-400">Please select filters and click Apply to load users</p>
             </div>
           ) : (
             <Table
               columns={columns}
-              dataSource={students}
+              dataSource={users}
               pagination={false}
               bordered
               scroll={{ y: 400 }}

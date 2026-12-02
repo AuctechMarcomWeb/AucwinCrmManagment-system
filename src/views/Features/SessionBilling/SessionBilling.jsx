@@ -1,4 +1,4 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 import React, { useState, useEffect } from 'react'
 import {
   CalendarDays, CheckCircle, Clock, AlertCircle, Plus, RefreshCw,
@@ -104,7 +104,7 @@ const GenerateSessionModal = ({ open, schools, onClose, onSuccess }) => {
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-xs font-medium text-gray-600 block mb-1">Student Count <span className="text-gray-400">(optional)</span></label>
+            <label className="text-xs font-medium text-gray-600 block mb-1">User Count <span className="text-gray-400">(optional)</span></label>
             <input type="number" value={studentCount} onChange={e => setStudentCount(e.target.value)}
               placeholder="Auto from subscription" className="w-full h-9 px-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0c3b73]" />
           </div>
@@ -311,14 +311,14 @@ const SessionDetailModal = ({ open, tenantId, sessionYear, onClose, onPaySuccess
             </div>
 
             {/* Restrictions banner — sirf tab dikhao jab FULLY_PAID nahi hai AND restriction flag true ho */}
-            {data.status !== 'FULLY_PAID' && (data.restrictNewAdmissions || data.restrictStudentRegistration) && (
+            {data.status !== 'FULLY_PAID' && (data.restrictNewAdmissions || data.restrictUserRegistration) && (
               <div className="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2">
                 <ShieldAlert size={16} className="text-red-600 mt-0.5 flex-shrink-0" />
                 <div className="text-xs text-red-700">
                   <p className="font-semibold">Restrictions Active</p>
                   <p className="mt-0.5">
                     {data.restrictNewAdmissions && 'New admissions blocked. '}
-                    {data.restrictStudentRegistration && 'Student registration blocked.'}
+                    {data.restrictUserRegistration && 'User registration blocked.'}
                     {' '}Clear overdue payments to lift restrictions.
                   </p>
                 </div>
@@ -422,7 +422,7 @@ export default function SessionBilling() {
 
   /* Fetch schools once */
   useEffect(() => {
-    getRequest('schools?isPagination=false').then(r => setSchools(r?.data?.data?.tenants || [])).catch(() => {})
+    getRequest('platform/companies?isPagination=false').then(r => setSchools(r?.data?.data?.tenants || [])).catch(() => {})
   }, [])
 
   /* Fetch bills */

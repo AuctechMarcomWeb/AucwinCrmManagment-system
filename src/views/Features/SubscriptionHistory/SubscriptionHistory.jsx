@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+﻿import React, { useState, useEffect } from 'react'
 import { CreditCard, CheckCircle, Clock, AlertCircle, Plus } from 'lucide-react'
 import { Pagination, Tag, Empty, Table, Modal } from 'antd'
 import toast from 'react-hot-toast'
@@ -160,9 +160,9 @@ const SubscriptionHistory = () => {
   /* ── fetch schools ── */
   useEffect(() => {
     setSchoolsLoading(true)
-    getRequest('schools?isPagination=false')
+    getRequest('platform/companies?isPagination=false')
       .then((res) => setSchools(res?.data?.data?.tenants || []))
-      .catch(() => toast.error('Failed to load schools'))
+      .catch(() => toast.error('Failed to load companies'))
       .finally(() => setSchoolsLoading(false))
   }, [])
 
@@ -238,7 +238,7 @@ const SubscriptionHistory = () => {
       render: (_, __, i) => (page - 1) * limit + i + 1,
     },
     {
-      title: 'School',
+      title: 'Company',
       key: 'school',
       render: (_, row) => {
         const school = row.tenantDetails
@@ -312,7 +312,7 @@ const SubscriptionHistory = () => {
       ),
     },
     {
-      title: 'Student Limit',
+      title: 'User Limit',
       dataIndex: 'totalStudentLimit',
       align: 'center',
       render: (v) => (
@@ -448,7 +448,7 @@ const SubscriptionHistory = () => {
             <CreditCard size={20} className="text-[#e24028]" />
             Subscription History
           </h1>
-          <p className="text-sm text-gray-500">View and manage all school subscription records</p>
+          <p className="text-sm text-gray-500">View and manage all company subscription records</p>
         </div>
         <button
           onClick={() => setIsAddModalOpen(true)}

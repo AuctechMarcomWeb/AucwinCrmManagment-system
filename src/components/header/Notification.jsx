@@ -1,4 +1,4 @@
-import { Bell, User, CheckCircle, Users } from "lucide-react";
+﻿import { Bell, User, CheckCircle, Users } from "lucide-react";
 import { useState, useEffect, useRef, useContext } from "react";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -14,7 +14,7 @@ const getIconByRole = (role) => {
       return Bell;
     case "Teacher":
       return Bell;
-    case "Student":
+    case "User":
       return Bell;
     default:
       return Bell;

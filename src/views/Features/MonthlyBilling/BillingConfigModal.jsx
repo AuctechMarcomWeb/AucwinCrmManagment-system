@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+﻿import React, { useState, useEffect } from 'react'
 import { Modal } from 'antd'
 import { Settings, AlertCircle, Save } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -56,7 +56,7 @@ const BillingConfigModal = ({ open, onClose }) => {
   }
 
   /* Live example calculation */
-  const exampleStudents = [100, 350, 400, 500, 700]
+  const exampleUsers = [100, 350, 400, 500, 700]
   const calcExample = (n) => {
     const base = Number(config.basePrice) || 0
     const limit = Number(config.baseStudentLimit) || 350
@@ -98,10 +98,10 @@ const BillingConfigModal = ({ open, onClose }) => {
             <p className="text-xs font-bold text-gray-600 uppercase tracking-wide">Base Plan Rule</p>
             <div className="grid grid-cols-2 gap-3">
               <Field
-                label="Student Limit (0 to X)"
+                label="User Limit (0 to X)"
                 value={config.baseStudentLimit}
                 onChange={(v) => set('baseStudentLimit', v)}
-                suffix="students"
+                suffix="users"
               />
               <Field
                 label="Flat Price"
@@ -112,19 +112,19 @@ const BillingConfigModal = ({ open, onClose }) => {
               />
             </div>
             <p className="text-xs text-gray-400">
-              Schools with 0–{config.baseStudentLimit} students pay ₹{config.basePrice}/month
+              Schools with 0–{config.baseStudentLimit} users pay ₹{config.basePrice}/month
             </p>
           </div>
 
           {/* Rule 2: Addon */}
           <div className="bg-gray-50 rounded-xl border border-gray-200 p-4 space-y-3">
-            <p className="text-xs font-bold text-gray-600 uppercase tracking-wide">Addon Rule (Extra Students)</p>
+            <p className="text-xs font-bold text-gray-600 uppercase tracking-wide">Addon Rule (Extra Users)</p>
             <div className="grid grid-cols-2 gap-3">
               <Field
                 label="Slot Size"
                 value={config.addonSlotSize}
                 onChange={(v) => set('addonSlotSize', v)}
-                suffix="students"
+                suffix="users"
               />
               <Field
                 label="Price per Slot"
@@ -134,7 +134,7 @@ const BillingConfigModal = ({ open, onClose }) => {
               />
             </div>
             <p className="text-xs text-gray-400">
-              For every {config.addonSlotSize} students above {config.baseStudentLimit}, charge ₹{config.addonSlotPrice} extra
+              For every {config.addonSlotSize} users above {config.baseStudentLimit}, charge ₹{config.addonSlotPrice} extra
             </p>
           </div>
 
@@ -142,9 +142,9 @@ const BillingConfigModal = ({ open, onClose }) => {
           <div className="bg-blue-50 border border-blue-100 rounded-xl p-3">
             <p className="text-xs font-semibold text-[#0c3b73] mb-2">Live Preview</p>
             <div className="grid grid-cols-5 gap-1.5">
-              {exampleStudents.map((n) => (
+              {exampleUsers.map((n) => (
                 <div key={n} className="bg-white rounded-lg p-2 text-center border border-blue-100">
-                  <div className="text-[10px] text-gray-400">{n} students</div>
+                  <div className="text-[10px] text-gray-400">{n} users</div>
                   <div className="text-xs font-bold text-[#0c3b73] mt-0.5">
                     ₹{calcExample(n).toLocaleString('en-IN')}
                   </div>

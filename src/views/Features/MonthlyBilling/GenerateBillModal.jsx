@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+﻿import React, { useState, useEffect } from 'react'
 import { Modal, Select } from 'antd'
 import { CalendarDays, Users, IndianRupee, Zap, AlertCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -199,7 +199,7 @@ const GenerateBillModal = ({ open, schools = [], onClose, onSuccess }) => {
 
             <div>
               <label className="text-xs font-medium text-gray-600 block mb-1">
-                Student Count{' '}
+                User Count{' '}
                 <span className="text-gray-400 font-normal">(optional — auto from subscription)</span>
               </label>
               <input
@@ -251,7 +251,7 @@ const GenerateBillModal = ({ open, schools = [], onClose, onSuccess }) => {
             <div>
               <p className="text-xs font-semibold text-amber-700">Bulk Generate</p>
               <p className="text-xs text-amber-600 mt-0.5">
-                Bills will be created for all active schools using their current subscription student count.
+                Bills will be created for all active schools using their current subscription user count.
                 Already-existing bills for this month will be skipped.
               </p>
             </div>

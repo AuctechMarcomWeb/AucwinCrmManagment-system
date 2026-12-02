@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+﻿import React, { useState, useEffect } from 'react'
 import { Modal } from 'antd'
 import {
   LogIn, Loader2, ExternalLink,
@@ -77,7 +77,7 @@ const QuickLoginModal = ({ open, onClose, school }) => {
 
   const doFetchCredentials = async () => {
     try {
-      const res = await getRequest(`schools/${school._id}`)
+      const res = await getRequest(`platform/companies/${school._id}`)
       const data = res?.data?.data
       const superAdmin = data?.superAdminCredentials || data?.credentials
       const admin = data?.adminCredentials
@@ -87,7 +87,7 @@ const QuickLoginModal = ({ open, onClose, school }) => {
     } catch (err) {
       const msg = err?.response?.data?.message || err?.message || 'Failed to fetch credentials'
       setErrorMsg(msg)
-      setDebugInfo({ type: 'fetch', url: `${API_BASE}schools/${school._id}`, error: msg })
+      setDebugInfo({ type: 'fetch', url: `${API_BASE}platform/companies/${school._id}`, error: msg })
       setStep('error')
     }
   }
@@ -243,7 +243,7 @@ const QuickLoginModal = ({ open, onClose, school }) => {
             />
             <RoleCard
               label="Admin"
-              desc="Day-to-day operations — students, fees, attendance"
+              desc="Day-to-day operations — users, fees, attendance"
               icon={User}
               selected={selectedRole === 'Admin'}
               disabled={!allCreds?.admin}

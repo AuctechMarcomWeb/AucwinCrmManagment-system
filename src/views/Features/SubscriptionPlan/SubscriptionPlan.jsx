@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+﻿import React, { useState, useEffect } from 'react'
 import { CreditCard, Plus, Edit, Trash2, Puzzle } from 'lucide-react'
 import { Pagination, Tag, Empty, Switch, Table } from 'antd'
 import toast from 'react-hot-toast'
@@ -198,7 +198,7 @@ const SubscriptionListing = () => {
       ),
     },
     {
-      title: 'Student Limit',
+      title: 'User Limit',
       dataIndex: 'studentLimit',
       align: 'center',
       render: (val) =>
@@ -283,7 +283,7 @@ const SubscriptionListing = () => {
       ),
     },
     {
-      title: 'Students Added',
+      title: 'Users Added',
       dataIndex: 'studentLimit',
       align: 'center',
       render: (val) =>

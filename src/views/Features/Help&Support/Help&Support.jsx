@@ -1,4 +1,4 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 /* eslint-disable no-unused-vars */
 
 import React, { useEffect, useState } from 'react'
@@ -123,7 +123,7 @@ const AdminSupportList = () => {
         try {
 
             const res = await getRequest(
-                "schools?page=1&limit=100&isPagination=false"
+                "platform/companies?page=1&limit=100&isPagination=false"
             )
 
             setSchools(
@@ -414,7 +414,7 @@ const AdminSupportList = () => {
                             </option>
 
                             <option value="User">
-                                Student
+                                User
                             </option>
 
                             <option value="Admin">

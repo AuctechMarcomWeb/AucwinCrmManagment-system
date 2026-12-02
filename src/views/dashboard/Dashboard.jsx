@@ -1,5 +1,5 @@
-/* CRM Admin Dashboard — based on cloudxmultitenentAdmin AdminDashboard.jsx
-   Changes: "School" → "CRM Workspace", API: platform/companies + crm-leads/stats */
+﻿/* CRM Admin Dashboard — based on cloudxmultitenentAdmin AdminDashboard.jsx
+   Changes: "Company" → "CRM Workspace", API: platform/companies + crm-leads/stats */
 import {
   Building2, CheckCircle, XCircle, CreditCard, Users,
   IndianRupee, Activity, CalendarDays, ArrowRight, TrendingUp,

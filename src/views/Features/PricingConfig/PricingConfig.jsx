@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+﻿import React, { useState, useEffect } from 'react'
 import { Settings, Save, Loader2, History, IndianRupee, Users, Calculator } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { getRequest, putRequest } from '../../../Helpers'
@@ -44,10 +44,10 @@ const LivePreview = ({ config }) => {
         <span>Live Price Preview</span>
       </div>
       <div className="card-body">
-        {/* Student count input */}
+        {/* User count input */}
         <div className="row g-2 align-items-center mb-3">
           <div className="col-auto">
-            <label className="form-label mb-0">Student Count:</label>
+            <label className="form-label mb-0">User Count:</label>
           </div>
           <div className="col-auto">
             <input
@@ -64,13 +64,13 @@ const LivePreview = ({ config }) => {
         {/* Breakdown */}
         <div className="bg-blue-50 border border-blue-100 rounded p-3 mb-3">
           <div className="d-flex justify-content-between mb-1">
-            <span style={{ fontSize: 12, color: '#6b7280' }}>Base (0–{config.baseStudentLimit} students)</span>
+            <span style={{ fontSize: 12, color: '#6b7280' }}>Base (0–{config.baseStudentLimit} users)</span>
             <span style={{ fontSize: 12, fontWeight: 600, color: '#1e293b' }}>₹{config.basePrice?.toLocaleString('en-IN')}</span>
           </div>
           {blocks > 0 && (
             <div className="d-flex justify-content-between mb-1">
               <span style={{ fontSize: 12, color: '#ea580c' }}>
-                Extra {extra} students ({blocks} block{blocks > 1 ? 's' : ''} × ₹{config.extraBlockPrice})
+                Extra {extra} users ({blocks} block{blocks > 1 ? 's' : ''} × ₹{config.extraBlockPrice})
               </span>
               <span style={{ fontSize: 12, fontWeight: 600, color: '#ea580c' }}>
                 ₹{(blocks * config.extraBlockPrice)?.toLocaleString('en-IN')}
@@ -93,7 +93,7 @@ const LivePreview = ({ config }) => {
                 className="border rounded text-center p-2"
                 style={{ cursor: 'pointer', background: previewCount === s ? '#e8f0fa' : '#fff', borderColor: previewCount === s ? '#0c3b73' : '#dee2e6' }}
               >
-                <div style={{ fontSize: 11, color: '#6b7280' }}>{s} students</div>
+                <div style={{ fontSize: 11, color: '#6b7280' }}>{s} users</div>
                 <div style={{ fontSize: 12, fontWeight: 700, color: '#0c3b73' }}>
                   ₹{calculatePrice(s, config)?.toLocaleString('en-IN')}
                 </div>
@@ -117,10 +117,10 @@ const HistoryItem = ({ item, index }) => (
     </div>
     <div className="flex-1">
       <div style={{ fontSize: 12, fontWeight: 600, color: '#1e293b' }}>
-        Base: ₹{item.basePrice} / {item.baseStudentLimit} students
+        Base: ₹{item.basePrice} / {item.baseStudentLimit} users
         <span className="text-muted fw-normal mx-1">·</span>
         <span style={{ fontWeight: 400, color: '#6b7280' }}>
-          Extra: ₹{item.extraBlockPrice} per {item.extraBlockSize} students
+          Extra: ₹{item.extraBlockPrice} per {item.extraBlockSize} users
         </span>
       </div>
       <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 2 }}>
@@ -222,7 +222,7 @@ const PricingConfig = () => {
               Pricing Configuration
             </h5>
             <p className="mb-0 text-muted" style={{ fontSize: 13, fontWeight: 400 }}>
-              Set base price and per-student pricing rules
+              Set base price and per-user pricing rules
             </p>
           </div>
           {isDirty && (
@@ -245,7 +245,7 @@ const PricingConfig = () => {
               <div className="row g-3">
                 <div className="col-md-6">
                   <label className="form-label">
-                    Base Student Limit <span className="text-danger">*</span>
+                    Base User Limit <span className="text-danger">*</span>
                   </label>
                   <div className="input-group input-group-sm">
                     <span className="input-group-text"><Users size={13} /></span>
@@ -259,7 +259,7 @@ const PricingConfig = () => {
                     />
                     {errors.baseStudentLimit && <div className="invalid-feedback">{errors.baseStudentLimit}</div>}
                   </div>
-                  <small className="text-muted">Max students included in base price</small>
+                  <small className="text-muted">Max users included in base price</small>
                 </div>
 
                 <div className="col-md-6">
@@ -278,20 +278,20 @@ const PricingConfig = () => {
                     />
                     {errors.basePrice && <div className="invalid-feedback">{errors.basePrice}</div>}
                   </div>
-                  <small className="text-muted">Flat price for 0–{config.baseStudentLimit} students</small>
+                  <small className="text-muted">Flat price for 0–{config.baseStudentLimit} users</small>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Extra Students */}
+          {/* Extra Users */}
           <div className="card mb-3">
-            <div className="card-header !bg-[#0c3b73] text-white">Extra Students Pricing</div>
+            <div className="card-header !bg-[#0c3b73] text-white">Extra Users Pricing</div>
             <div className="card-body">
               <div className="row g-3">
                 <div className="col-md-6">
                   <label className="form-label">
-                    Block Size (students) <span className="text-danger">*</span>
+                    Block Size (users) <span className="text-danger">*</span>
                   </label>
                   <div className="input-group input-group-sm">
                     <span className="input-group-text"><Users size={13} /></span>
@@ -305,7 +305,7 @@ const PricingConfig = () => {
                     />
                     {errors.extraBlockSize && <div className="invalid-feedback">{errors.extraBlockSize}</div>}
                   </div>
-                  <small className="text-muted">Price charged per this many extra students</small>
+                  <small className="text-muted">Price charged per this many extra users</small>
                 </div>
 
                 <div className="col-md-6">
@@ -324,7 +324,7 @@ const PricingConfig = () => {
                     />
                     {errors.extraBlockPrice && <div className="invalid-feedback">{errors.extraBlockPrice}</div>}
                   </div>
-                  <small className="text-muted">Charged per block of extra students</small>
+                  <small className="text-muted">Charged per block of extra users</small>
                 </div>
               </div>
 
@@ -332,7 +332,7 @@ const PricingConfig = () => {
               <div className="mt-3 p-3 rounded" style={{ background: '#f8fafc', border: '1px solid #e2e8f0' }}>
                 <p className="mb-1" style={{ fontSize: 12, fontWeight: 500, color: '#6b7280' }}>Current Formula:</p>
                 <code style={{ fontSize: 12, color: '#0c3b73' }}>
-                  Price = ₹{config.basePrice} + ceil((students − {config.baseStudentLimit}) / {config.extraBlockSize}) × ₹{config.extraBlockPrice}
+                  Price = ₹{config.basePrice} + ceil((users − {config.baseStudentLimit}) / {config.extraBlockSize}) × ₹{config.extraBlockPrice}
                 </code>
               </div>
             </div>

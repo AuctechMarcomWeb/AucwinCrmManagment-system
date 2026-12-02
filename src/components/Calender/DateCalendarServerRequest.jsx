@@ -1,4 +1,4 @@
-import * as React from "react";
+﻿import * as React from "react";
 import dayjs from "dayjs";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
@@ -50,7 +50,7 @@ function ServerDay(props) {
 /* ---------------- MAIN COMPONENT ---------------- */
 export default function DateCalendarServerRequest({
   onClose,
-  student,
+  user,
   year,
   month,
   sessionId,
@@ -65,7 +65,7 @@ export default function DateCalendarServerRequest({
     setIsLoading(true);
     try {
       const res = await getRequest(
-        `attendance/monthly-student-calendar?month=${date.month() + 1}&year=${date.year()}&sessionId=${sessionId}&classId=${classId}&sectionId=${sectionId}&studentId=${student.studentId}`
+        `attendance/monthly-user-calendar?month=${date.month() + 1}&year=${date.year()}&sessionId=${sessionId}&classId=${classId}&sectionId=${sectionId}&userId=${user.userId}`
       );
 
       const list = res.data?.data?.attendance || [];
@@ -88,7 +88,7 @@ export default function DateCalendarServerRequest({
   /* ---------- INITIAL LOAD ---------- */
   React.useEffect(() => {
     fetchAttendance(dayjs(new Date(year, month)));
-  }, [student, year, month]);
+  }, [user, year, month]);
 
   /* ---------- MONTH CHANGE ---------- */
   const handleMonthChange = (date) => {
@@ -107,13 +107,13 @@ export default function DateCalendarServerRequest({
           ✕
         </button>
 
-        {/* Student Info */}
+        {/* User Info */}
         <div className="mb-3">
           <h2 className="text-sm font-semibold text-gray-800">
-            {student.name}
+            {user.name}
           </h2>
           <p className="text-sm text-gray-600">
-            Roll No.: {student.roll} | Class: {student.className} {student.sectionName} | Father: Mr. {student.father}
+            Roll No.: {user.roll} | Class: {user.className} {user.sectionName} | Father: Mr. {user.father}
           </p>
         </div>
 

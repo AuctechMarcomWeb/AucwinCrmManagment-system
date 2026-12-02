@@ -1,9 +1,94 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 @import "tailwindcss";
+
+/* ══ AucWin Brand Tokens (matches AucwinmainSoftware) ══ */
+:root {
+  --ink:        #0F2F58;
+  --ink-2:      #173D6E;
+  --ink-3:      #2A5185;
+  --ink-900:    #0A2142;
+  --ink-950:    #071831;
+  --mist:       #F1F4F8;
+  --mist-2:     #E4E9F0;
+  --mist-3:     #D3DBE5;
+  --teal:       #12ACA2;
+  --teal-600:   #0B857D;
+  --teal-700:   #09766F;
+  --brand-shadow: 0 6px 16px -6px rgba(11,133,125,.55);
+  --pop-shadow:   0 24px 60px -18px rgba(15,47,88,.35);
+  --card-shadow:  0 1px 2px rgba(15,47,88,.04), 0 2px 10px -4px rgba(15,47,88,.08);
+}
+
+/* ══ GLOBAL FONT ══ */
+html, body { font-family: "Manrope", "Inter", -apple-system, BlinkMacSystemFont, sans-serif !important; }
+body { background-color: var(--mist) !important; color: #1e293b; }
+
+/* ══ SCROLLBAR ══ */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #cbd5df; border-radius: 10px; border: 3px solid var(--mist); }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ══ SIDEBAR DARK ══ */
+.sidebar-dark {
+  --cui-body-bg: var(--ink);
+  --cui-body-color: rgba(255,255,255,.87);
+  --cui-border-color: var(--ink) !important;
+}
+
+/* ══ ANT DESIGN overrides ══ */
+.ant-table-thead > tr > th,
+:where(.ant-table-wrapper) .ant-table-thead > tr > th {
+  background-color: #f8fafc !important;
+  color: #374151 !important;
+  font-weight: 700 !important;
+  font-size: 11.5px !important;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  padding: 10px 16px !important;
+}
+.ant-table-tbody > tr > td,
+:where(.ant-table-wrapper) .ant-table-tbody > tr > td {
+  font-size: 13px !important;
+  padding: 12px 16px !important;
+  color: #334155 !important;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--mist-2) !important;
+}
+.ant-table-tbody > tr:hover > td,
+:where(.ant-table-wrapper) .ant-table-tbody > tr:hover > td {
+  background-color: #f0fdf9 !important;
+}
+.ant-modal-title { font-size: 15px !important; font-weight: 700 !important; color: #0F2F58 !important; }
+.ant-tag { font-size: 12px !important; }
+.ant-btn-primary { background-color: var(--ink) !important; border-color: var(--ink) !important; }
+.ant-btn-primary:hover { background-color: var(--ink-2) !important; }
+
+/* ══ HIDE SCROLLBAR util ══ */
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ══ FONT SIZE HELPERS ══ */
+.font-10{font-size:10px}.font-12{font-size:12px}.font-14{font-size:14px}
+.font-16{font-size:16px}.font-18{font-size:18px}.font-20{font-size:20px}
+
+/* ══ TABLE native ══ */
+table thead th {
+  font-size: 11.5px !important; font-weight: 700 !important; color: #374151 !important;
+  background-color: #f8fafc !important; padding: 10px 16px !important;
+  text-transform: uppercase; letter-spacing: .06em; white-space: nowrap;
+}
+table tbody td {
+  font-size: 13px !important; color: #334155 !important;
+  padding: 12px 16px !important; vertical-align: middle;
+  border-bottom: 1px solid var(--mist-2);
+}
+table tbody tr:hover td { background-color: #f0fdf9 !important; }
+
 
 /* ══════════════════════════════════════════
    GLOBAL FONT — Inter

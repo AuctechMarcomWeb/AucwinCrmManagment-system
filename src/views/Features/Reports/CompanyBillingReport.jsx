@@ -145,7 +145,7 @@ const SchoolBillingReport = () => {
     const rows = data.map((row, i) => ({
       'Sr.': i + 1,
       'Month': dayjs(row.billingMonth + '-01').format('MMM YYYY'),
-      'Students': row.studentCount || 0,
+      'Users': row.studentCount || 0,
       'Amount (â‚¹)': row.totalAmount || 0,
       'Status': row.paidStatus || 'â€”',
       'Due Date': row.dueDate ? dayjs(row.dueDate).format('DD MMM YYYY') : 'â€”',
@@ -173,7 +173,7 @@ const SchoolBillingReport = () => {
     }
     doc.autoTable({
       startY: 28,
-      head: [['Sr', 'Month', 'Students', 'Amount', 'Status', 'Due Date', 'Paid Date']],
+      head: [['Sr', 'Month', 'Users', 'Amount', 'Status', 'Due Date', 'Paid Date']],
       body: data.map((row, i) => [
         i + 1,
         dayjs(row.billingMonth + '-01').format('MMM YYYY'),
@@ -198,7 +198,7 @@ const SchoolBillingReport = () => {
       render: (m) => <span className="font-medium text-gray-800">{dayjs(m + '-01').format('MMMM YYYY')}</span>,
     },
     {
-      title: 'Students',
+      title: 'Users',
       dataIndex: 'studentCount',
       align: 'center',
       render: (v) => <span className="text-sm font-medium text-gray-700">{v ?? 'â€”'}</span>,

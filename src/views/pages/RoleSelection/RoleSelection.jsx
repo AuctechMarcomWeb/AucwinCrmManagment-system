@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { FaUserShield, FaChalkboardTeacher, FaUserGraduate, FaCrown } from 'react-icons/fa';
 
 const RoleSelection = ({ onRoleSelect }) => {
@@ -30,8 +30,8 @@ const RoleSelection = ({ onRoleSelect }) => {
       description: 'Access teaching tools and resources'
     },
     {
-      id: 'Student',
-      name: 'Student',
+      id: 'User',
+      name: 'User',
       icon: FaUserGraduate,
       color: '#10B981',
       gradient: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',

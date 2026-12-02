@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+﻿import React, { useState, useEffect } from 'react'
 import { Gift, Zap, Loader2, Users, Clock, CheckCircle, XCircle } from 'lucide-react'
 import { Modal, Switch } from 'antd'
 import toast from 'react-hot-toast'
@@ -45,7 +45,7 @@ const PackageCard = ({ pkg, selected, onSelect }) => (
           </span>
           <span className="flex items-center gap-1 text-[11px] text-gray-600 font-medium">
             <Users size={11} className="text-[#0c3b73]" />
-            {(pkg.studentLimit || 0).toLocaleString('en-IN')} students
+            {(pkg.studentLimit || 0).toLocaleString('en-IN')} users
           </span>
           <span className="flex items-center gap-1 text-[11px] font-medium">
             {pkg.eligibleOnce ? (
@@ -261,7 +261,7 @@ const AssignTrialModal = ({ open, school, onClose, onSuccess }) => {
                   ['School',        school.schoolName],
                   ['Package',       chosen.name],
                   ['Duration',      `${chosen.durationDays} days`],
-                  ['Student Limit', (chosen.studentLimit || 0).toLocaleString('en-IN')],
+                  ['User Limit', (chosen.studentLimit || 0).toLocaleString('en-IN')],
                   ['One-Time',      chosen.eligibleOnce ? 'Yes (once only)' : 'No'],
                   ['Force Override', force ? 'Yes' : 'No'],
                 ].map(([k, v]) => (

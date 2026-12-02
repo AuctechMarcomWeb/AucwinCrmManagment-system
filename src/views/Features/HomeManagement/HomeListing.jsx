@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+﻿import React, { useState, useEffect } from 'react'
 import { Building2, Plus, Eye, Edit, Trash2, Clock } from 'lucide-react'
 import { Tag, Switch, Tooltip } from 'antd'
 import toast from 'react-hot-toast'
@@ -28,7 +28,7 @@ const HomeListing = () => {
     if (appliedFilters.search) params.search = appliedFilters.search
     if (appliedFilters.isActive !== null) params.isActive = appliedFilters.isActive
 
-    getRequest(`schools?${new URLSearchParams(params).toString()}`)
+    getRequest(`platform/companies?${new URLSearchParams(params).toString()}`)
       .then((res) => {
         setData(res?.data?.data?.tenants || res?.data?.data?.list || [])
         setTotal(res?.data?.data?.total || res?.data?.data?.pagination?.totalRows || 0)
@@ -44,8 +44,8 @@ const HomeListing = () => {
     if (!selectedItem) return
     setDeleteLoading(true)
     try {
-      await deleteRequest(`schools/${selectedItem._id}`)
-      toast.success('School deleted successfully')
+      await deleteRequest(`platform/companies/${selectedItem._id}`)
+      toast.success('Company deleted successfully')
       setShowDeleteModal(false)
       setSelectedItem(null)
       fetchSchools()
@@ -59,7 +59,7 @@ const HomeListing = () => {
   /* ── Status toggle ── */
   const handleStatusChange = async (checked, record) => {
     try {
-      const response = await patchRequest({ url: `schools/toggle-status/${record._id}` })
+      const response = await patchRequest({ url: `platform/companies/toggle-status/${record._id}` })
       toast.success(response?.data?.message || 'Status updated successfully')
       fetchSchools()
     } catch (error) {

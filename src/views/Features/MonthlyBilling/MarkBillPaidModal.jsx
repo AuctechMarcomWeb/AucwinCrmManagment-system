@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+﻿import React, { useState, useEffect } from 'react'
 import { Modal } from 'antd'
 import { CheckCircle, Clock, IndianRupee } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -76,7 +76,7 @@ const MarkBillPaidModal = ({ open, bill, onClose, onSuccess }) => {
                 {Number(bill.totalAmount ?? 0).toLocaleString('en-IN')}
               </p>
               <p className="text-[10px] text-gray-400 mt-0.5">
-                {bill.studentCount} students
+                {bill.studentCount} users
               </p>
             </div>
           </div>

@@ -1,4 +1,4 @@
-// /* eslint-disable react-hooks/immutability */
+﻿// /* eslint-disable react-hooks/immutability */
 // import React, { useEffect, useState } from 'react'
 // import { Modal } from 'antd'
 // import toast from 'react-hot-toast'
@@ -15,12 +15,12 @@
 //   remarks: '',
 // }
 
-// const FeePaymentModal = ({ isModalOpen, setIsModalOpen, studentData, setUpdateStatus }) => {
+// const FeePaymentModal = ({ isModalOpen, setIsModalOpen, userData, setUpdateStatus }) => {
 //   const [formData, setFormData] = useState({ ...initialState })
 //   const [errors, setErrors] = useState({})
 //   const [loading, setLoading] = useState(false)
 
-//   // Prefill modal with student info when opened
+//   // Prefill modal with user info when opened
 //   useEffect(() => {
 //     if (isModalOpen) {
 //       setFormData({ ...initialState })
@@ -53,7 +53,7 @@
 //     setLoading(true)
 //     try {
 //       await postRequest({
-//         url: `fee/${studentData?.id}/payment`,
+//         url: `fee/${userData?.id}/payment`,
 //         cred: formData,
 //       })
 //       toast.success('Fee collected successfully')
@@ -74,7 +74,7 @@
 
 //   return (
 //     <Modal
-//       title={`Fee Payment for ${studentData?.name || ''}`}
+//       title={`Fee Payment for ${userData?.name || ''}`}
 //       open={isModalOpen}
 //       footer={null}
 //       width={520}
@@ -82,8 +82,8 @@
 //     >
 //       <div className="bg-gray-50 p-3 rounded mb-4">
 //         <p>
-//           <b>Class:</b> {studentData?.class || '-'} | <b>Section:</b> {studentData?.section || '-'} |{' '}
-//           <b>Session:</b> {studentData?.session || '-'}
+//           <b>Class:</b> {userData?.class || '-'} | <b>Section:</b> {userData?.section || '-'} |{' '}
+//           <b>Session:</b> {userData?.session || '-'}
 //         </p>
 //       </div>
 
@@ -215,7 +215,7 @@
 // }
 // const { currentSession } = useContext(SessionContext)
 
-// const FeePaymentModal = ({ isModalOpen, setIsModalOpen, studentData, setUpdateStatus }) => {
+// const FeePaymentModal = ({ isModalOpen, setIsModalOpen, userData, setUpdateStatus }) => {
 //   const [formData, setFormData] = useState({ ...initialState })
 //   const [errors, setErrors] = useState({})
 //   const [loading, setLoading] = useState(false)
@@ -251,10 +251,10 @@
 //     e.preventDefault()
 //     if (!validateForm()) return
 // const payload = {
-//   sessionId: studentData?.sessionId,
-//   studentId: studentData?.id,
-//   classId: studentData?.classId,
-//   streamId: studentData?.streamId || null,
+//   sessionId: userData?.sessionId,
+//   userId: userData?.id,
+//   classId: userData?.classId,
+//   streamId: userData?.streamId || null,
 
 //   amountPaid: Number(formData.amount),
 //   paymentMode: formData.mode.toUpperCase(),
@@ -269,7 +269,7 @@
 //     setLoading(true)
 //     try {
 //       await postRequest({
-//         url: 'student-fees/collect',
+//         url: 'user-fees/collect',
 //         cred: payload,
 //       })
 
@@ -292,7 +292,7 @@
 
 //   return (
 //     <Modal
-//       title={`Fee Payment for ${studentData?.name || ''}`}
+//       title={`Fee Payment for ${userData?.name || ''}`}
 //       open={isModalOpen}
 //       footer={null}
 //       width={520}
@@ -300,8 +300,8 @@
 //     >
 //       <div className="bg-gray-50 p-3 rounded mb-4">
 //         <p>
-//           <b>Class:</b> {studentData?.class || '-'} | <b>Section:</b> {studentData?.section || '-'}{' '}
-//           | <b>Session:</b> {studentData?.session || '-'}
+//           <b>Class:</b> {userData?.class || '-'} | <b>Section:</b> {userData?.section || '-'}{' '}
+//           | <b>Session:</b> {userData?.session || '-'}
 //         </p>
 //       </div>
 

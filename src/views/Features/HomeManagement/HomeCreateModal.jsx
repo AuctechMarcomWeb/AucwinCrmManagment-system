@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+﻿import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { Modal } from 'antd'
 import {
   Loader2, CheckCircle2, XCircle, Upload, Building2,
@@ -331,11 +331,11 @@ const HomeCreateModal = ({ open, onClose, editData, refresh }) => {
     try {
       const payload = buildPayload()
       if (isEdit) {
-        await putRequest({ url: `schools/${editData._id}`, cred: payload })
-        toast.success('School updated successfully')
+        await putRequest({ url: `platform/companies/${editData._id}`, cred: payload })
+        toast.success('Company updated successfully')
       } else {
-        await postRequest({ url: 'schools', cred: payload })
-        toast.success('School registered successfully! Credentials sent via email.')
+        await postRequest({ url: 'platform/companies', cred: payload })
+        toast.success('Company registered successfully! Credentials sent via email.')
       }
       refresh?.()
       onClose()

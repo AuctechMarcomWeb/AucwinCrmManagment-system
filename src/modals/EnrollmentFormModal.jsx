@@ -1,4 +1,4 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 /* eslint-disable react/display-name */
 import { useState, useRef, forwardRef, useEffect, useImperativeHandle, useContext } from 'react'
@@ -115,17 +115,17 @@ const EnrollmentFormModal = forwardRef(
         let apiRes
         if (modalData?._id) {
           // Edit mode
-          const res = await putRequest({ url: `studentEnrollment/${modalData._id}`, cred: payload })
+          const res = await putRequest({ url: `userEnrollment/${modalData._id}`, cred: payload })
           apiRes = res?.data
         } else {
           // Add mode
-          const res = await postRequest({ url: 'studentEnrollment', cred: payload })
+          const res = await postRequest({ url: 'userEnrollment', cred: payload })
           apiRes = res?.data
         }
 
         if (apiRes?.success) {
           message.success(
-            apiRes?.message || (modalData?._id ? 'Student updated successfully' : 'Student enrolled successfully')
+            apiRes?.message || (modalData?._id ? 'User updated successfully' : 'User enrolled successfully')
           )
           onSuccess?.()
           setTimeout(handleClose, 300)
@@ -142,7 +142,7 @@ const EnrollmentFormModal = forwardRef(
 
     // ── Derived values ────────────────────────────────────────────────────────
     const isLastTab      = activeTab === TABS[TABS.length - 1].key
-    const modalTitle     = modalData ? 'Edit Student Enrollment' : 'Student Enrollment'
+    const modalTitle     = modalData ? 'Edit User Enrollment' : 'User Enrollment'
     const currentTabIndex = TABS.findIndex((t) => t.key === activeTab)
 
     // ── Render ────────────────────────────────────────────────────────────────

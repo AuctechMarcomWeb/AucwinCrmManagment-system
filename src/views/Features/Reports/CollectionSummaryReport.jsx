@@ -1,4 +1,4 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 import { useState, useEffect, useCallback } from 'react'
 import {
   TrendingUp, IndianRupee, School, CheckCircle,
@@ -170,7 +170,7 @@ const CollectionSummaryReport = () => {
       'Sr.':            i + 1,
       'School':         r.tenantDetails?.schoolName || '—',
       'Session':        r.sessionYear,
-      'Students':       r.studentCount || 0,
+      'Users':       r.studentCount || 0,
       'Total Billed':   r.totalSessionAmount || 0,
       'Total Paid':     r.totalPaid || 0,
       'Total Due':      r.totalDue || 0,
@@ -280,7 +280,7 @@ const CollectionSummaryReport = () => {
           <table className="w-full text-sm">
             <thead style={{ background: '#0c3b73' }}>
               <tr>
-                {['Sr.', 'School', 'Students', 'Billed', 'Paid', 'Due', 'Months', 'Recovery', 'Status'].map((h) => (
+                {['Sr.', 'School', 'Users', 'Billed', 'Paid', 'Due', 'Months', 'Recovery', 'Status'].map((h) => (
                   <th key={h} style={{ padding: '10px 12px', color: '#fff', fontWeight: 600, fontSize: 12, textAlign: h === 'Sr.' ? 'center' : 'left' }}>{h}</th>
                 ))}
               </tr>

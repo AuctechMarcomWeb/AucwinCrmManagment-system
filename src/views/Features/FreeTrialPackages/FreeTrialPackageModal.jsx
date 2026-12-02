@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+﻿import React, { useState, useEffect } from 'react'
 import { Plus, Trash2, Loader2, Gift } from 'lucide-react'
 import { Switch, Modal } from 'antd'
 import toast from 'react-hot-toast'
@@ -89,7 +89,7 @@ const FreeTrialPackageModal = ({ open, onClose, editData, refresh }) => {
     if (!form.durationDays || Number(form.durationDays) < 1)
       e.durationDays = 'Trial duration must be at least 1 day'
     if (!form.studentLimit || Number(form.studentLimit) < 1)
-      e.studentLimit = 'Student limit must be at least 1'
+      e.studentLimit = 'User limit must be at least 1'
     return e
   }
 
@@ -183,7 +183,7 @@ const FreeTrialPackageModal = ({ open, onClose, editData, refresh }) => {
           />
         </Field>
 
-        {/* ── Duration + Student Limit ── */}
+        {/* ── Duration + User Limit ── */}
         <div className="grid grid-cols-2 gap-4">
           <Field label={<RequiredLabel label="Duration (Days)" />} error={errors.durationDays}>
             <input
@@ -196,7 +196,7 @@ const FreeTrialPackageModal = ({ open, onClose, editData, refresh }) => {
             />
           </Field>
 
-          <Field label={<RequiredLabel label="Student Limit" />} error={errors.studentLimit}>
+          <Field label={<RequiredLabel label="User Limit" />} error={errors.studentLimit}>
             <input
               type="number"
               value={form.studentLimit}
@@ -212,7 +212,7 @@ const FreeTrialPackageModal = ({ open, onClose, editData, refresh }) => {
         {form.durationDays && form.studentLimit && Number(form.durationDays) > 0 && Number(form.studentLimit) > 0 && (
           <InfoBox color="green">
             🎁 New schools will get a <strong>{form.durationDays}-day</strong> free trial with up to{' '}
-            <strong>{Number(form.studentLimit).toLocaleString('en-IN')} students</strong>.
+            <strong>{Number(form.studentLimit).toLocaleString('en-IN')} users</strong>.
           </InfoBox>
         )}
 
@@ -236,7 +236,7 @@ const FreeTrialPackageModal = ({ open, onClose, editData, refresh }) => {
                 <input
                   value={feature}
                   onChange={(e) => updateFeature(index, e.target.value)}
-                  placeholder={`Feature ${index + 1}, e.g. Student Management`}
+                  placeholder={`Feature ${index + 1}, e.g. User Management`}
                   className="flex-1 h-[32px] px-3 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-[#0c3b73] focus:border-[#0c3b73] transition"
                 />
                 {form.features.length > 1 && (

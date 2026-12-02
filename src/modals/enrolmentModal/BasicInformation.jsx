@@ -1,4 +1,4 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 /* eslint-disable react/display-name */
 import React, { useState, forwardRef, useImperativeHandle, useEffect, useRef } from 'react'
@@ -11,12 +11,12 @@ const BasicInformation = forwardRef(({ modalData, onChange }, ref) => {
   /* ================= STATE ================= */
   const [formData, setFormData] = useState({
     formNo: '',
-    studentId: '',
+    userId: '',
     penNo: '',
     aparId: '',
     srRegisterNumber: '',
 
-    studentRegistrationId: '',
+    userRegistrationId: '',
     firstName: '',
     middleName: '',
     lastName: '',
@@ -50,7 +50,7 @@ const BasicInformation = forwardRef(({ modalData, onChange }, ref) => {
     permanentMobile: '',
     permanentEmail: '',
     currentClass: '', // ✅ ADDED
-    studentAdhaarNumber: '',
+    userAdhaarNumber: '',
     fatherAdhaarNumber: '',
     motherAdhaarNumber: '',
     transportRequired: '', // YES, NO, NOT_CONFIRM
@@ -76,7 +76,7 @@ const BasicInformation = forwardRef(({ modalData, onChange }, ref) => {
   const [formNoResults, setFormNoResults] = useState([])
   const [showFormNoDropdown, setShowFormNoDropdown] = useState(false)
   const [uploadingProfile, setUploadingProfile] = useState(false)
-  const isEditMode = Boolean(modalData?._id || modalData?.studentRegistrationId)
+  const isEditMode = Boolean(modalData?._id || modalData?.userRegistrationId)
   const formNoRef = useRef(null)
   const [categoryList, setCategoryList] = useState([])
 
@@ -166,27 +166,27 @@ const handleTypeChange = (e) => {
 
 
   /* ================= FORM NO SELECT ================= */
-  const handleFormNoSelect = (student) => {
+  const handleFormNoSelect = (user) => {
     setIsSelectingFormNo(true)
 
     setFormData((prev) => ({
       ...prev,
-      session: student.session || '',
-      formNo: student.formNo || '',
-      studentRegistrationId: student._id || '',
-      studentId: student.studentId || '',
-      firstName: student.firstName || '',
-      middleName: student.middleName || '',
-      lastName: student.lastName || '',
-      fatherName: student.fatherName || '',
-      gender: student.gender
-        ? student.gender.charAt(0) + student.gender.slice(1).toLowerCase()
+      session: user.session || '',
+      formNo: user.formNo || '',
+      userRegistrationId: user._id || '',
+      userId: user.userId || '',
+      firstName: user.firstName || '',
+      middleName: user.middleName || '',
+      lastName: user.lastName || '',
+      fatherName: user.fatherName || '',
+      gender: user.gender
+        ? user.gender.charAt(0) + user.gender.slice(1).toLowerCase()
         : '',
 
-      phone: student.phone || '',
-      presentAddress1: student.address || '',
-      presentCity: student.city || '',
-      currentClass: student.currentClass?._id || '',
+      phone: user.phone || '',
+      presentAddress1: user.address || '',
+      presentCity: user.city || '',
+      currentClass: user.currentClass?._id || '',
       // ✅ CRITICAL FIX
     }))
 
@@ -203,8 +203,8 @@ const handleTypeChange = (e) => {
 
     try {
       if (allFormNoResults.length === 0) {
-        const res = await getRequest('studentRegistrations?isPagination=false&isEnroll=false')
-        const list = Array.isArray(res?.data?.data?.students) ? res.data.data.students : []
+        const res = await getRequest('userRegistrations?isPagination=false&isEnroll=false')
+        const list = Array.isArray(res?.data?.data?.users) ? res.data.data.users : []
         setAllFormNoResults(list)
         setFormNoResults(list)
         setShowFormNoDropdown(true)
@@ -241,13 +241,13 @@ const handleTypeChange = (e) => {
     setFormData((prev) => ({
       ...prev,
       formNo: modalData.formNo || '',
-      studentId: modalData.studentId || '',
+      userId: modalData.userId || '',
       // ✅ NEW PREFILL
       penNo: modalData.penNo || '',
       aparId: modalData.aparId || '',
       srRegisterNumber: modalData.srRegisterNumber || '',
 
-      studentRegistrationId: modalData.studentRegistrationId || modalData._id || '',
+      userRegistrationId: modalData.userRegistrationId || modalData._id || '',
       phone: modalData.phone || '',
       firstName: modalData.firstName || '',
       middleName: modalData.middleName || '',
@@ -284,7 +284,7 @@ const handleTypeChange = (e) => {
 
       currentClass: modalData.currentClass?._id || modalData.currentClass || '',
 
-      studentAdhaarNumber: modalData.studentAdhaarNumber || '',
+      userAdhaarNumber: modalData.userAdhaarNumber || '',
 
       fatherAdhaarNumber: modalData.fatherAdhaarNumber || '',
 
@@ -486,14 +486,14 @@ const handleImageUpload = (info, fieldName, setFileListFn) => {
         valid: Object.keys(err).length === 0,
         data: {
           formNo: formData.formNo,
-          studentId: formData.studentId,
+          userId: formData.userId,
 
           // ✅ NEW FIELDS
           penNo: formData.penNo,
           aparId: formData.aparId,
           srRegisterNumber: formData.srRegisterNumber,
 
-          studentRegistrationId: formData.studentRegistrationId,
+          userRegistrationId: formData.userRegistrationId,
           phone: formData.phone,
           firstName: formData.firstName,
           middleName: formData.middleName,
@@ -537,7 +537,7 @@ const handleImageUpload = (info, fieldName, setFileListFn) => {
 
           currentClass: formData.currentClass, // ✅ PASS TO PAYLOAD
 
-          studentAdhaarNumber: formData.studentAdhaarNumber,
+          userAdhaarNumber: formData.userAdhaarNumber,
           fatherAdhaarNumber: formData.fatherAdhaarNumber,
           motherAdhaarNumber: formData.motherAdhaarNumber,
           transportRequired: formData.transportRequired,
@@ -636,14 +636,14 @@ const handleImageUpload = (info, fieldName, setFileListFn) => {
 
                 {/* STUDENT ID */}
                 <div className="col-md-6">
-                  <label className="form-label">Student ID</label>
+                  <label className="form-label">User ID</label>
                   <input
                     type="text"
                     className="form-control form-control-sm cursor-not-allowed opacity-60"
-                    value={formData.studentId}
+                    value={formData.userId}
                     disabled
                   />
-                  {renderError('studentId')}
+                  {renderError('userId')}
                 </div>
 
                 {/* PEN NO */}
@@ -700,7 +700,7 @@ const handleImageUpload = (info, fieldName, setFileListFn) => {
               <div className="row g-3">
                 {/* STUDENT PHOTO */}
                 <div className="col-md-4">
-                  <label className="form-label">Student Photo</label>
+                  <label className="form-label">User Photo</label>
                   <Upload
                     listType="picture-card"
                     fileList={fileList}
@@ -1046,14 +1046,14 @@ const handleImageUpload = (info, fieldName, setFileListFn) => {
                   />
                 </div>
 
-                {/* Student Adhaar */}
+                {/* User Adhaar */}
                 <div className="col-md-4 col-12">
-                  <label className="form-label">Student Adhaar Number</label>
+                  <label className="form-label">User Adhaar Number</label>
                   <input
                     type="text"
                     className="form-control form-control-sm"
-                    name="studentAdhaarNumber"
-                    value={formData.studentAdhaarNumber}
+                    name="userAdhaarNumber"
+                    value={formData.userAdhaarNumber}
                     onChange={handleChange}
                     placeholder="Enter 12-digit Adhaar"
                     maxLength={12}
@@ -1130,7 +1130,7 @@ const handleImageUpload = (info, fieldName, setFileListFn) => {
                     name="guardianRelation"
                     value={formData.guardianRelation}
                     onChange={handleChange}
-                    placeholder="Relation to Student"
+                    placeholder="Relation to User"
                     disabled={formData.isGuardianSameAsFather} // ✅ ADD
                   />
                 </div>

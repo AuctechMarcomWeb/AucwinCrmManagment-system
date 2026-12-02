@@ -1,4 +1,4 @@
-/* eslint-disable prettier/prettier */
+﻿/* eslint-disable prettier/prettier */
 import { useState, useEffect, useCallback } from 'react'
 import {
   CalendarDays, AlertTriangle,
@@ -125,7 +125,7 @@ const SessionBillingReport = () => {
       'Sr.':             i + 1,
       'School':          r.tenantDetails?.schoolName || '—',
       'Session':         r.sessionYear,
-      'Students':        r.studentCount || 0,
+      'Users':        r.studentCount || 0,
       'Monthly Amt (₹)': r.monthlyAmount || 0,
       'Total Billed (₹)':r.totalSessionAmount || 0,
       'Total Paid (₹)':  r.totalPaid || 0,
@@ -176,7 +176,7 @@ const SessionBillingReport = () => {
       },
     },
     {
-      title: 'Students',
+      title: 'Users',
       dataIndex: 'studentCount',
       align: 'center',
       render: (v) => <span style={{ fontWeight: 600 }}>{v ?? '—'}</span>,
