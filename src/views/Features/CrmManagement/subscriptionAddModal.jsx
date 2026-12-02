@@ -85,27 +85,12 @@ const SchoolSelect = ({ value, onChange, options, loading, error }) => (
     }
     status={error ? 'error' : ''}
     style={{ width: '100%', height: 38 }}
-    optionLabelProp="label"
+    options={options.map(o => ({
+      value: o.value,
+      label: o.label,
+    }))}
     notFoundContent={loading ? 'Loading…' : 'No companies found'}
-  >
-    {options.map(o => (
-      <AntSelect.Option key={o.value} value={o.value} label={o.label}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div style={{
-            width: 22, height: 22, borderRadius: 5, background: C.brandLight,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            flexShrink: 0, overflow: 'hidden',
-          }}>
-            {o.logo
-              ? <img src={o.logo} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', padding: 2 }} />
-              : <Building2 size={11} color={C.brand} />}
-          </div>
-          <span style={{ fontWeight: 600, color: C.textDark }}>{o.label}</span>
-          <span style={{ fontSize: 11, color: C.textMuted, marginLeft: 'auto' }}>{o.sub}</span>
-        </div>
-      </AntSelect.Option>
-    ))}
-  </AntSelect>
+  />
 )
 
 /* ─── plan card ──────────────────────────────────── */
@@ -528,7 +513,13 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null,
     } finally { setSub(false) }
   }
 
-  const schoolOpts   = schools.map(s => ({ value: s._id, label: s.name || s.schoolName, sub: s.subdomain + '.app', ...s }))
+  const schoolOpts = schools.map(s => ({
+    value: s._id || s.id,
+    label: s.name || s.schoolName || s.subdomain,
+    sub:   s.subdomain,
+    logo:  s.logo || null,
+    software: s.software,
+  }))
   const planData     = plans.find(p => String(p._id) === String(selPlan))
   // merge preSelectedCompany so schoolData is available even before the full list loads
   const allSchools   = schools.length > 0 ? schools

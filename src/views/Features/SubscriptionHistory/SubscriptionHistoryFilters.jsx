@@ -92,7 +92,7 @@ const SubscriptionHistoryFilters = ({
             size="middle"
           >
             {schools.map((s) => (
-              <Option key={s._id} value={s._id} label={s.schoolName}>
+              <Option key={s._id || s.id} value={s._id || s.id} label={s.name || s.schoolName}>
                 <div className="flex items-center gap-2">
                   {s.logo ? (
                     <img
@@ -103,10 +103,10 @@ const SubscriptionHistoryFilters = ({
                     />
                   ) : (
                     <div className="w-4 h-4 rounded bg-gray-200 flex items-center justify-center text-[9px] font-bold text-gray-500 flex-shrink-0">
-                      {s.schoolName?.slice(0, 2).toUpperCase()}
+                      {(s.name || s.schoolName)?.slice(0, 2).toUpperCase()}
                     </div>
                   )}
-                  <span className="text-sm truncate">{s.schoolName}</span>
+                  <span className="text-sm truncate">{s.name || s.schoolName}</span>
                 </div>
               </Option>
             ))}

@@ -7,7 +7,7 @@ import DeleteModal from '../../../components/DeleteModal/DeleteModal'
 import Loader from '../../../components/Loading/Loader'
 import { useRoles } from '../../../Context/AuthContext'
 import SubscriptionHistoryFilters from './SubscriptionHistoryFilters'
-import SubscriptionModal from '../SchoolManagement/subscriptionAddModal'
+import SubscriptionModal from '../CrmManagement/subscriptionAddModal'
 import dayjs from 'dayjs'
 
 const STATUS_COLORS = {
@@ -161,7 +161,13 @@ const SubscriptionHistory = () => {
   useEffect(() => {
     setSchoolsLoading(true)
     getRequest('platform/companies?isPagination=false')
-      .then((res) => setSchools(res?.data?.data?.tenants || []))
+      .then((res) => {
+        const payload = res?.data?.data ?? res?.data
+        const list = Array.isArray(payload)
+          ? payload
+          : (payload?.list || payload?.companies || payload?.tenants || [])
+        setSchools(list)
+      })
       .catch(() => toast.error('Failed to load companies'))
       .finally(() => setSchoolsLoading(false))
   }, [])
