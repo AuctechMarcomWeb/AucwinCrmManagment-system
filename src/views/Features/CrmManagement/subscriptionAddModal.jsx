@@ -281,7 +281,7 @@ const PayPicker = ({ value, onChange }) => (
 )
 
 /* ─── summary sidebar ────────────────────────────── */
-const SummaryPanel = ({ school, plan, tab, studentCount, billingMonth, paidStatus, addonQty }) => {
+const SummaryPanel = ({ school, plan, tab, billingMonth, paidStatus, addonQty }) => {
   if (!school || !plan) return (
     <div style={{ display:'flex', flexDirection:'column', alignItems:'center',
       justifyContent:'center', height:'100%', padding:'40px 20px', textAlign:'center', gap:12 }}>
@@ -294,26 +294,16 @@ const SummaryPanel = ({ school, plan, tab, studentCount, billingMonth, paidStatu
     </div>
   )
 
-  const isAddon   = tab === 'Addon'
-  const amount    = isAddon ? plan.price * addonQty : plan.price
-  const users  = isAddon ? plan.studentLimit * addonQty : (Number(studentCount) || 0)
-  const payColor  = { PAID: C.green, PENDING: C.amber, UNPAID: '#dc2626' }[paidStatus] || C.textMid
-
-  /* overflow calculation */
-  const SLOT_SIZE   = 50
-  const SLOT_PRICE  = 100
-  const planLimit   = plan.studentLimit || 0
-  const overflow    = !isAddon && planLimit > 0 && users > planLimit
-  const extraSlots  = overflow ? Math.ceil((users - planLimit) / SLOT_SIZE) : 0
-  const addonCost   = extraSlots * SLOT_PRICE
+  const isAddon  = tab === 'Addon'
+  const amount   = isAddon ? plan.price * addonQty : plan.price
+  const payColor = { PAID: C.green, PENDING: C.amber, UNPAID: '#dc2626' }[paidStatus] || C.textMid
+  const planLimit = plan.studentLimit || 0
 
   const rows = isAddon
     ? [['Add-on', plan.name], ['Quantity', `×${addonQty}`],
-       ['Users Added', `+${users.toLocaleString('en-IN')}`]]
+       ['Users Added', `+${(planLimit * addonQty).toLocaleString('en-IN')}`]]
     : [['Plan', plan.name], ['Billing Cycle', plan.billingCycle],
        ['User Limit', planLimit > 0 ? planLimit.toLocaleString('en-IN') : 'Unlimited'],
-       ['Users', users > 0 ? users.toLocaleString('en-IN') : '—'],
-       ...(overflow ? [['Overflow', `+${(users - planLimit).toLocaleString('en-IN')}`]] : []),
        ['Billing Month', billingMonth || '—'],
        ['Payment', paidStatus]]
 
@@ -355,23 +345,12 @@ const SummaryPanel = ({ school, plan, tab, studentCount, billingMonth, paidStatu
         borderBottom:`1px solid ${C.border}`, background: C.bgSoft }}>
         <p style={{ margin:'0 0 4px', fontSize:10, fontWeight:700, textTransform:'uppercase',
           letterSpacing:'.08em', color: C.textMuted }}>Total Amount</p>
-        <p style={{ margin:0, fontSize:28, fontWeight:900,
-          color: overflow ? '#d97706' : C.brand, lineHeight:1 }}>
+        <p style={{ margin:0, fontSize:28, fontWeight:900, color: C.brand, lineHeight:1 }}>
           ₹{amount.toLocaleString('en-IN')}
         </p>
         <p style={{ margin:'4px 0 0', fontSize:11, color: C.textSoft }}>
           {isAddon ? `${addonQty} add-on${addonQty > 1 ? 's' : ''}` : `per ${plan.billingCycle === 'Yearly' ? 'year' : 'month'}`}
         </p>
-        {overflow && (
-          <div style={{ marginTop:8, padding:'6px 10px', borderRadius:8,
-            background:'#fff7ed', border:'1px solid #fbbf24',
-            display:'flex', alignItems:'center', justifyContent:'center', gap:5 }}>
-            <AlertCircle size={11} color='#d97706' />
-            <span style={{ fontSize:11, fontWeight:700, color:'#92400e' }}>
-              +₹{addonCost.toLocaleString('en-IN')} addon needed
-            </span>
-          </div>
-        )}
       </div>
 
       {/* rows */}
@@ -382,10 +361,7 @@ const SummaryPanel = ({ school, plan, tab, studentCount, billingMonth, paidStatu
             borderBottom:`1px solid ${C.bgMuted}` }}>
             <span style={{ fontSize:11, color: C.textMuted }}>{label}</span>
             <span style={{ fontSize:12, fontWeight:600,
-              color: label === 'Payment' ? payColor
-                   : label === 'Overflow' ? '#dc2626'
-                   : label === 'Users' && overflow ? '#d97706'
-                   : C.textDark,
+              color: label === 'Payment' ? payColor : C.textDark,
               maxWidth:110, textAlign:'right', overflow:'hidden',
               textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{val}</span>
           </div>
@@ -416,8 +392,6 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null,
 
   const [selSchool, setSelSchool]   = useState(preSelectedSchoolId || '')
   const [selPlan,   setSelPlan]     = useState('')
-  const [count,     setCount]       = useState('')
-  const [countSrc,  setCountSrc]    = useState(null)
   const [addonQty,  setQty]         = useState(1)
   const [paidStatus,setPaid]        = useState('PENDING')
   const [dueDate,   setDue]         = useState('')
@@ -425,22 +399,15 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null,
   const [payRef,    setRef]         = useState('')
   const [activeTab, setTab]         = useState('Plan')
   const [errors,    setErrors]      = useState({})
+  const [countSrc,  setCountSrc]    = useState(null) // kept for schoolData display only
 
-  // fetch user count when a company is selected
+  // fetch software info when company selected (for plan filtering)
   useEffect(() => {
-    if (!selSchool) { setCount(''); setCountSrc(null); return }
-    setLC(true); setCountSrc(null)
+    if (!selSchool) return
+    setLC(true)
     getRequest(`platform/companies/${selSchool}`)
       .then(r => {
-        const d   = r?.data?.data
-        // try multiple possible keys where user/student count may live
-        const n   = d?.stats?.totalStudents ?? d?.stats?.totalUsers
-                  ?? d?.totalStudents       ?? d?.totalUsers
-                  ?? d?.studentCount        ?? d?.userCount
-        if (n != null) { setCount(String(n)); setCountSrc('auto') }
-        else           { setCount('');        setCountSrc(null) }
-        setErrors(p => ({ ...p, studentCount: undefined }))
-        // when company changes, refetch plans filtered by company software
+        const d = r?.data?.data
         const sw = d?.software || preSelectedCompany?.software || null
         setLP(true)
         const planUrl = sw ? `subscriptionPlan?software=${sw}` : 'subscriptionPlan'
@@ -449,7 +416,7 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null,
           .catch(() => toast.error('Failed to load plans'))
           .finally(() => setLP(false))
       })
-      .catch(() => { setCount(''); setCountSrc(null) })
+      .catch(() => {})
       .finally(() => setLC(false))
   }, [selSchool])
 
@@ -457,7 +424,7 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null,
     if (!open) return
     // reset everything, pre-select the company if passed
     setSelSchool(preSelectedSchoolId || '')
-    setSelPlan(''); setCount(''); setCountSrc(null)
+    setSelPlan(''); setCountSrc(null)
     setQty(1); setPaid('PENDING'); setDue(''); setMonth(''); setRef(''); setErrors({})
     setLS(true)
     getRequest('platform/companies?isPagination=false')
@@ -485,7 +452,6 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null,
     if (!selSchool) e.school = 'Select a company'
     if (!selPlan)   e.plan   = 'Select a plan'
     if (activeTab === 'Plan') {
-      if (!count || Number(count) < 1) e.studentCount = 'Enter user count'
       if (!billMonth) e.billingMonth = 'Select billing month'
     }
     return e
@@ -502,7 +468,7 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null,
         toast.success('Add-on assigned successfully')
       } else {
         await postRequest({ url: 'subscription/admin-assign',
-          cred: { tenantId: selSchool, planId: selPlan, studentCount: Number(count),
+          cred: { tenantId: selSchool, planId: selPlan,
             paidStatus, billingMonth: billMonth,
             ...(dueDate ? { dueDate } : {}), ...(payRef ? { paymentRef: payRef } : {}) } })
         toast.success('Subscription assigned successfully')
@@ -702,42 +668,6 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null,
               </div>
             ) : (
               <div style={{ display:'flex', flexDirection:'column', gap:14 }}>
-                {/* user count */}
-                <div>
-                  <Label required hint="(auto-fetched from company)">User Count</Label>
-                  {loadingCount
-                    ? <div style={{ height:38, border:`1.5px solid ${C.border}`, borderRadius:8,
-                        background: C.bgSoft, display:'flex', alignItems:'center', gap:8, padding:'0 12px' }}>
-                        <Loader2 size={12} color={C.textMuted} style={{ animation:'spin 1s linear infinite' }} />
-                        <span style={{ fontSize:12, color: C.textMuted }}>Fetching…</span>
-                      </div>
-                    : <div style={{ position:'relative' }}>
-                        <span style={{ position:'absolute', left:10, top:'50%', transform:'translateY(-50%)',
-                          pointerEvents:'none', display:'flex' }}>
-                          <Users size={12} color={C.textMuted} />
-                        </span>
-                        <input type="number" min={1} value={count} placeholder="e.g. 350"
-                          onChange={e => { setCount(e.target.value); setCountSrc('manual'); setErrors(p => ({ ...p, studentCount: undefined })) }}
-                          style={{ ...inputStyle(errors.studentCount), paddingLeft:30, paddingRight: countSrc === 'auto' ? 90 : 12 }} />
-                        {countSrc === 'auto' && (
-                          <div style={{ position:'absolute', right:8, top:'50%', transform:'translateY(-50%)',
-                            display:'flex', alignItems:'center', gap:6 }}>
-                            <span style={{ fontSize:10, fontWeight:700, color: C.green,
-                              display:'flex', alignItems:'center', gap:2 }}>
-                              <Check size={9} strokeWidth={3} />Auto
-                            </span>
-                            <button type="button"
-                              onClick={() => { setCount(''); setCountSrc('manual') }}
-                              style={{ fontSize:10, color: C.textMuted, background:'none', border:'none',
-                                cursor:'pointer', textDecoration:'underline', padding:0 }}>Edit</button>
-                          </div>
-                        )}
-                      </div>
-                  }
-                  <ErrMsg msg={errors.studentCount} />
-                  <OverflowWarning planData={planData} count={count} />
-                </div>
-
                 {/* month + due */}
                 <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
                   <div>
@@ -797,7 +727,7 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null,
         <div style={{ width:220, flexShrink:0, borderLeft:`1px solid ${C.border}`,
           background: C.bgSoft, overflowY:'auto', maxHeight:'76vh' }}>
           <SummaryPanel school={schoolData} plan={planData} tab={activeTab}
-            studentCount={count} billingMonth={billMonth}
+            billingMonth={billMonth}
             paidStatus={paidStatus} addonQty={addonQty} />
         </div>
       </div>
