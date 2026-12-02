@@ -1,108 +1,102 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import {
   TrendingUp, IndianRupee, Building2, CheckCircle,
-  Clock, AlertCircle, Download, RefreshCw, Percent, BarChart2,
+  Clock, AlertCircle, Download, RefreshCw, Percent,
+  Filter, XCircle, CreditCard,
 } from 'lucide-react'
-import { Empty } from 'antd'
+import { Table, Select, Tag, Empty } from 'antd'
 import toast from 'react-hot-toast'
 import dayjs from 'dayjs'
 import * as XLSX from 'xlsx'
 import { saveAs } from 'file-saver'
 import { getRequest } from '../../../Helpers'
 
-/* --- Helpers --- */
-const tenantName = (row) => row?.tenantDetails?.name || row?.tenantDetails?.schoolName || '�'
-const fmt = (n) => `?${Number(n || 0).toLocaleString('en-IN')}`
+const { Option } = Select
 
-/* --- Status Bar --- */
+/* ─── Helpers ─── */
+const tenantName = (row) => row?.tenantDetails?.name || row?.tenantDetails?.schoolName || '—'
+const fmt = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`
+
+/* ─── Status configs ─── */
+const PAY_CFG = {
+  PAID:    { label: 'Paid',    color: 'success', bar: '#22c55e' },
+  PENDING: { label: 'Pending', color: 'warning', bar: '#f59e0b' },
+  OVERDUE: { label: 'Overdue', color: 'error',   bar: '#f43f5e' },
+  UNPAID:  { label: 'Unpaid',  color: 'error',   bar: '#ef4444' },
+}
+const SUB_CFG = {
+  ACTIVE:    { label: 'Active',    color: 'success'   },
+  EXPIRED:   { label: 'Expired',   color: 'default'   },
+  TRIAL:     { label: 'Trial',     color: 'processing'},
+  CANCELLED: { label: 'Cancelled', color: 'error'     },
+  PENDING:   { label: 'Pending',   color: 'warning'   },
+}
+
+/* ─── KPI Card ─── */
+const KPI = ({ label, value, sub, Icon, iconBg, iconColor, borderColor }) => (
+  <div className={`bg-white rounded-xl border-l-4 ${borderColor} border border-gray-200 p-4 flex items-center gap-3`}>
+    <div className={`w-11 h-11 rounded-xl ${iconBg} flex items-center justify-center flex-shrink-0`}>
+      <Icon size={20} className={iconColor} />
+    </div>
+    <div className="min-w-0">
+      <p className="text-xs text-gray-500 font-medium leading-tight">{label}</p>
+      <p className="text-xl font-bold text-gray-800 leading-tight truncate">{value}</p>
+      {sub && <p className="text-[11px] text-gray-400 mt-0.5">{sub}</p>}
+    </div>
+  </div>
+)
+
+/* ─── Status Bar ─── */
 const StatusBar = ({ paid, pending, overdue, total }) => {
   if (!total) return null
   const paidPct    = Math.round((paid    / total) * 100)
   const pendingPct = Math.round((pending / total) * 100)
   const overduePct = Math.round((overdue / total) * 100)
   return (
-    <div className="mb-5">
+    <div>
       <div className="flex justify-between mb-2">
-        <span className="text-xs text-gray-500 font-medium">Payment Status Breakdown (by count)</span>
-        <span className="text-xs font-bold text-blue-700">{total} total records</span>
+        <span className="text-xs text-gray-500 font-semibold">Payment Breakdown</span>
+        <span className="text-xs font-bold text-[#0c3b73]">{total} records</span>
       </div>
-      <div className="h-3 rounded-full flex overflow-hidden bg-gray-100">
-        {paidPct    > 0 && <div style={{ width: `${paidPct}%`    }} className="bg-green-500 transition-all duration-500" title={`Paid: ${paid}`} />}
-        {pendingPct > 0 && <div style={{ width: `${pendingPct}%` }} className="bg-amber-400 transition-all duration-500" title={`Pending: ${pending}`} />}
-        {overduePct > 0 && <div style={{ width: `${overduePct}%` }} className="bg-rose-500 transition-all duration-500" title={`Overdue: ${overdue}`} />}
+      <div className="h-2.5 rounded-full flex overflow-hidden bg-gray-100 mb-2">
+        {paidPct    > 0 && <div style={{ width: `${paidPct}%`    }} className="bg-green-500 transition-all duration-500" />}
+        {pendingPct > 0 && <div style={{ width: `${pendingPct}%` }} className="bg-amber-400 transition-all duration-500" />}
+        {overduePct > 0 && <div style={{ width: `${overduePct}%` }} className="bg-rose-500 transition-all duration-500" />}
       </div>
-      <div className="flex gap-4 mt-2">
-        <span className="flex items-center gap-1 text-xs text-green-700"><span className="w-2.5 h-2.5 rounded-sm bg-green-500 inline-block" /> Paid {paidPct}% ({paid})</span>
-        <span className="flex items-center gap-1 text-xs text-amber-700"><span className="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block" /> Pending {pendingPct}% ({pending})</span>
-        <span className="flex items-center gap-1 text-xs text-rose-700"><span className="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block" /> Overdue {overduePct}% ({overdue})</span>
-      </div>
-    </div>
-  )
-}
-
-/* --- KPI Card --- */
-const KPI = ({ label, value, sub, Icon, color }) => {
-  const pal = {
-    blue:   ['bg-blue-50',   'text-blue-600',   'border-blue-100'  ],
-    green:  ['bg-green-50',  'text-green-600',  'border-green-100' ],
-    red:    ['bg-red-50',    'text-red-600',    'border-red-100'   ],
-    amber:  ['bg-amber-50',  'text-amber-600',  'border-amber-100' ],
-    violet: ['bg-violet-50', 'text-violet-600', 'border-violet-100'],
-    teal:   ['bg-teal-50',   'text-teal-600',   'border-teal-100'  ],
-  }[color] || ['bg-blue-50', 'text-blue-600', 'border-blue-100']
-  return (
-    <div className={`bg-white rounded-xl border ${pal[2]} p-4 flex items-center gap-3 shadow-sm`}>
-      <div className={`w-10 h-10 rounded-xl ${pal[0]} flex items-center justify-center flex-shrink-0`}>
-        <Icon className={`w-5 h-5 ${pal[1]}`} />
-      </div>
-      <div className="min-w-0">
-        <p className="text-xs text-gray-500 font-medium">{label}</p>
-        <p className="text-xl font-bold text-gray-800 leading-tight truncate">{value}</p>
-        {sub && <p className="text-[11px] text-gray-400 mt-0.5">{sub}</p>}
+      <div className="flex flex-wrap gap-4">
+        {[
+          { label: 'Paid',    pct: paidPct,    count: paid,    cls: 'bg-green-500 text-green-700' },
+          { label: 'Pending', pct: pendingPct, count: pending, cls: 'bg-amber-400 text-amber-700' },
+          { label: 'Overdue', pct: overduePct, count: overdue, cls: 'bg-rose-500 text-rose-700'   },
+        ].map(({ label, pct, count, cls }) => (
+          <span key={label} className="flex items-center gap-1.5 text-xs font-medium text-gray-600">
+            <span className={`w-2.5 h-2.5 rounded-sm ${cls.split(' ')[0]}`} />
+            {label} <span className="font-bold">{pct}%</span> ({count})
+          </span>
+        ))}
       </div>
     </div>
   )
 }
 
-/* --- Company Card --- */
-const CompanyCard = ({ row }) => {
-  const paid  = row.paidStatus === 'PAID'
-  const overdue = row.paidStatus === 'OVERDUE'
-  const payBg  = paid ? 'bg-green-50 border-green-200' : overdue ? 'bg-rose-50 border-rose-200' : 'bg-amber-50 border-amber-200'
-  const payTxt = paid ? 'text-green-700' : overdue ? 'text-rose-700' : 'text-amber-700'
-  return (
-    <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition-shadow">
-      <div className="flex justify-between items-start mb-2">
-        <p className="font-semibold text-gray-800 text-sm truncate flex-1 mr-2">{tenantName(row)}</p>
-        <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${payBg} ${payTxt}`}>{row.paidStatus}</span>
-      </div>
-      <p className="text-xs text-gray-500 mb-1">{row.currentPlan?.name || '�'} � {row.currentPlan?.billingCycle || ''}</p>
-      <p className="text-lg font-bold text-gray-700">{fmt(row.totalAmount)}</p>
-      {row.dueDate && (
-        <p className="text-xs text-gray-400 mt-1">
-          Due: {dayjs(row.dueDate).format('DD MMM YYYY')}
-        </p>
-      )}
-    </div>
-  )
-}
-
-const TABS = ['All', 'PAID', 'PENDING', 'OVERDUE']
-
-/* ----------------------------------------------
+/* ══════════════════════════════════════════════
    COLLECTION SUMMARY REPORT
----------------------------------------------- */
+══════════════════════════════════════════════ */
 export default function CollectionSummaryReport() {
-  const [data, setData]       = useState([])
+  const [data,    setData]    = useState([])
   const [loading, setLoading] = useState(false)
-  const [tab, setTab]         = useState('All')
-  const [view, setView]       = useState('cards') // 'cards' | 'table'
+
+  /* Filters */
+  const [filterPayment,  setFilterPayment]  = useState(null)
+  const [filterStatus,   setFilterStatus]   = useState(null)
+  const [filterCycle,    setFilterCycle]    = useState(null)
+  const [filterPlanName, setFilterPlanName] = useState(null)
 
   const fetchData = useCallback(async () => {
     setLoading(true)
     try {
-      const res = await getRequest('subscription?isPagination=false')
-      const d   = res?.data?.data
+      const res  = await getRequest('subscription?isPagination=false')
+      const d    = res?.data?.data
       const list = d?.subscriptions || (Array.isArray(d) ? d : [])
       setData(list)
     } catch {
@@ -114,187 +108,313 @@ export default function CollectionSummaryReport() {
 
   useEffect(() => { fetchData() }, [fetchData])
 
-  /* -- KPIs -- */
-  const totalBilled    = data.reduce((s, r) => s + Number(r.totalAmount || 0), 0)
-  const collected      = data.filter(r => r.paidStatus === 'PAID').reduce((s, r) => s + Number(r.totalAmount || 0), 0)
-  const outstanding    = data.filter(r => r.paidStatus !== 'PAID').reduce((s, r) => s + Number(r.totalAmount || 0), 0)
-  const paidCount      = data.filter(r => r.paidStatus === 'PAID').length
-  const pendingCount   = data.filter(r => r.paidStatus === 'PENDING').length
-  const overdueCount   = data.filter(r => r.paidStatus === 'OVERDUE').length
-  const activeCount    = data.filter(r => r.status === 'ACTIVE').length
-  const recoveryRate   = totalBilled > 0 ? Math.round((collected / totalBilled) * 100) : 0
+  /* ── KPIs (always from full data) ── */
+  const totalBilled  = data.reduce((s, r) => s + Number(r.totalAmount || 0), 0)
+  const collected    = data.filter(r => r.paidStatus === 'PAID').reduce((s, r) => s + Number(r.totalAmount || 0), 0)
+  const outstanding  = data.filter(r => r.paidStatus !== 'PAID').reduce((s, r) => s + Number(r.totalAmount || 0), 0)
+  const paidCount    = data.filter(r => r.paidStatus === 'PAID').length
+  const pendingCount = data.filter(r => r.paidStatus === 'PENDING').length
+  const overdueCount = data.filter(r => ['OVERDUE', 'UNPAID'].includes(r.paidStatus)).length
+  const activeCount  = data.filter(r => r.status === 'ACTIVE').length
+  const recoveryRate = totalBilled > 0 ? Math.round((collected / totalBilled) * 100) : 0
+  const uniqueCos    = new Set(data.map(r => r.workspaceId).filter(Boolean)).size
 
-  /* unique companies */
-  const uniqueCompanies = new Set(data.map(r => r.workspaceId || r.tenantDetails?.subdomain).filter(Boolean)).size
+  /* ── Unique plan names for filter ── */
+  const planNames = [...new Set(data.map(r => r.currentPlan?.name).filter(Boolean))]
 
-  /* -- Filtered list -- */
-  const filtered = tab === 'All' ? data : data.filter(r => r.paidStatus === tab)
+  /* ── Filtered list ── */
+  const filtered = data.filter(r => {
+    if (filterPayment  && r.paidStatus                    !== filterPayment)  return false
+    if (filterStatus   && r.status                        !== filterStatus)   return false
+    if (filterCycle    && r.currentPlan?.billingCycle     !== filterCycle)    return false
+    if (filterPlanName && r.currentPlan?.name             !== filterPlanName) return false
+    return true
+  })
 
-  /* -- Export -- */
+  const hasFilter = filterPayment || filterStatus || filterCycle || filterPlanName
+  const clearFilters = () => {
+    setFilterPayment(null); setFilterStatus(null)
+    setFilterCycle(null);   setFilterPlanName(null)
+  }
+
+  /* ── Export ── */
   const exportExcel = () => {
-    if (!data.length) return toast.error('No data to export')
-    const rows = data.map((r, i) => ({
-      Sr: i + 1,
-      Company: tenantName(r),
-      Plan: r.currentPlan?.name || '',
-      'Billing Cycle': r.currentPlan?.billingCycle || '',
-      Amount: r.totalAmount || 0,
-      Status: r.status || '',
+    if (!filtered.length) return toast.error('No data to export')
+    const rows = filtered.map((r, i) => ({
+      'Sr.':            i + 1,
+      'Company':        tenantName(r),
+      'Subdomain':      r.tenantDetails?.subdomain || '',
+      'Plan':           r.currentPlan?.name || '',
+      'Billing Cycle':  r.currentPlan?.billingCycle || '',
+      'Amount (₹)':     r.totalAmount || 0,
+      'Sub. Status':    r.status || '',
       'Payment Status': r.paidStatus || '',
-      'Billing Month': r.billingMonth ? dayjs(r.billingMonth).format('MMM YYYY') : '',
-      'Due Date': r.dueDate ? dayjs(r.dueDate).format('DD MMM YYYY') : '',
-      'Paid Date': r.paidDate ? dayjs(r.paidDate).format('DD MMM YYYY') : '',
+      'Billing Month':  r.billingMonth || '',
+      'Due Date':       r.dueDate  ? dayjs(r.dueDate).format('DD MMM YYYY')  : '',
+      'Paid Date':      r.paidDate ? dayjs(r.paidDate).format('DD MMM YYYY') : '',
     }))
     const ws = XLSX.utils.json_to_sheet(rows)
     const wb = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(wb, ws, 'Collection Summary')
     const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array' })
-    saveAs(new Blob([buf], { type: 'application/octet-stream' }), `collection-summary-${dayjs().format('YYYY-MM-DD')}.xlsx`)
+    saveAs(new Blob([buf], { type: 'application/octet-stream' }),
+      `collection-summary-${dayjs().format('YYYY-MM-DD')}.xlsx`)
+    toast.success('Exported successfully')
   }
 
-  /* -- Table columns -- */
+  /* ── Columns ── */
   const columns = [
-    { title: 'Sr', width: 52, render: (_, __, i) => i + 1, align: 'center' },
+    {
+      title: 'Sr.',
+      width: 56,
+      align: 'center',
+      render: (_, __, i) => <span className="text-xs text-gray-400 font-medium">{i + 1}</span>,
+    },
     {
       title: 'Company',
       render: (_, r) => (
-        <div>
-          <p className="font-semibold text-gray-800 text-sm">{tenantName(r)}</p>
-          {r.tenantDetails?.subdomain && <p className="text-xs text-gray-400">{r.tenantDetails.subdomain}</p>}
+        <div className="flex items-center gap-2.5">
+          {r.tenantDetails?.logo ? (
+            <img src={r.tenantDetails.logo} alt=""
+              className="w-8 h-8 rounded-lg object-contain border border-gray-100 flex-shrink-0"
+              onError={e => e.target.style.display = 'none'} />
+          ) : (
+            <div className="w-8 h-8 rounded-lg bg-[#0c3b73]/10 border border-[#0c3b73]/20 flex items-center justify-center flex-shrink-0">
+              <span className="text-[10px] font-bold text-[#0c3b73]">
+                {tenantName(r).slice(0, 2).toUpperCase()}
+              </span>
+            </div>
+          )}
+          <div>
+            <p className="font-semibold text-gray-800 text-sm leading-tight">{tenantName(r)}</p>
+            {r.tenantDetails?.subdomain && (
+              <p className="text-xs text-gray-400">{r.tenantDetails.subdomain}</p>
+            )}
+          </div>
         </div>
       ),
     },
-    { title: 'Plan', render: (_, r) => r.currentPlan?.name || '�' },
-    { title: 'Amount', render: (_, r) => <span className="font-semibold">{fmt(r.totalAmount)}</span>, width: 110 },
     {
-      title: 'Payment Status',
+      title: 'Plan',
+      render: (_, r) => (
+        <div>
+          <p className="text-sm font-medium text-gray-700">{r.currentPlan?.name || <span className="text-gray-400">No plan</span>}</p>
+          {r.currentPlan?.billingCycle && (
+            <Tag color={r.currentPlan.billingCycle === 'Yearly' ? 'green' : 'blue'} className="text-xs mt-0.5">
+              {r.currentPlan.billingCycle}
+            </Tag>
+          )}
+        </div>
+      ),
+    },
+    {
+      title: 'Amount',
+      width: 120,
+      align: 'right',
+      render: (_, r) => (
+        <span className="text-sm font-bold text-gray-800">{fmt(r.totalAmount)}</span>
+      ),
+      sorter: (a, b) => Number(a.totalAmount || 0) - Number(b.totalAmount || 0),
+    },
+    {
+      title: 'Sub. Status',
+      width: 110,
+      align: 'center',
       render: (_, r) => {
-        const cfg = {
-          PAID:    ['bg-green-50', 'text-green-700', 'border-green-200'],
-          PENDING: ['bg-amber-50', 'text-amber-700', 'border-amber-200'],
-          OVERDUE: ['bg-rose-50',  'text-rose-700',  'border-rose-200' ],
-          UNPAID:  ['bg-red-50',   'text-red-700',   'border-red-200'  ],
-        }[r.paidStatus] || ['bg-gray-50', 'text-gray-600', 'border-gray-200']
+        const cfg = SUB_CFG[r.status] || { label: r.status || '—', color: 'default' }
+        return <Tag color={cfg.color} className="text-xs font-semibold">{cfg.label}</Tag>
+      },
+    },
+    {
+      title: 'Payment',
+      width: 110,
+      align: 'center',
+      render: (_, r) => {
+        const cfg = PAY_CFG[r.paidStatus] || { label: r.paidStatus || '—', color: 'default' }
+        return <Tag color={cfg.color} className="text-xs font-semibold">{cfg.label}</Tag>
+      },
+    },
+    {
+      title: 'Billing Month',
+      width: 120,
+      align: 'center',
+      render: (_, r) => r.billingMonth ? (
+        <span className="text-xs font-medium text-gray-700 bg-gray-100 px-2 py-0.5 rounded">
+          {dayjs(r.billingMonth + '-01').format('MMM YYYY')}
+        </span>
+      ) : <span className="text-gray-400 text-xs">—</span>,
+    },
+    {
+      title: 'Due Date',
+      width: 115,
+      align: 'center',
+      render: (_, r) => {
+        if (!r.dueDate) return <span className="text-gray-400 text-xs">—</span>
+        const isOverdue = dayjs().isAfter(dayjs(r.dueDate)) && r.paidStatus !== 'PAID'
         return (
-          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${cfg[0]} ${cfg[1]} ${cfg[2]}`}>
-            {r.paidStatus || '�'}
+          <span className={`text-xs font-medium ${isOverdue ? 'text-rose-600 font-semibold' : 'text-gray-500'}`}>
+            {dayjs(r.dueDate).format('DD MMM YYYY')}
           </span>
         )
       },
-      width: 130,
     },
-    { title: 'Due Date', render: (_, r) => r.dueDate ? dayjs(r.dueDate).format('DD MMM YYYY') : '�', width: 110 },
-    { title: 'Paid Date', render: (_, r) => r.paidDate ? dayjs(r.paidDate).format('DD MMM YYYY') : '�', width: 110 },
+    {
+      title: 'Paid Date',
+      width: 115,
+      align: 'center',
+      render: (_, r) => r.paidDate ? (
+        <span className="text-xs text-green-600 font-medium">{dayjs(r.paidDate).format('DD MMM YYYY')}</span>
+      ) : <span className="text-gray-300 text-xs">—</span>,
+    },
   ]
 
   return (
     <div className="min-h-screen">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+
+      {/* ── Header ── */}
+      <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-teal-600 rounded-xl flex items-center justify-center">
-            <TrendingUp className="w-5 h-5 text-white" />
+          <div className="w-10 h-10 bg-[#0c3b73] rounded-xl flex items-center justify-center">
+            <TrendingUp size={18} className="text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-gray-800">Collection Summary</h1>
-            <p className="text-xs text-gray-500">Overall collection stats across all companies</p>
+            <h1 className="text-lg font-bold text-gray-800">Collection Summary</h1>
+            <p className="text-xs text-gray-400">Overall payment collection across all companies</p>
           </div>
         </div>
         <div className="flex gap-2">
-          <button onClick={fetchData} className="flex items-center gap-1.5 border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-sm font-medium px-3 py-2 rounded-lg">
-            <RefreshCw size={14} /> Refresh
+          <button onClick={fetchData}
+            className="flex items-center gap-1.5 border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 text-sm font-medium px-3 py-2 rounded-lg transition">
+            <RefreshCw size={13} /> Refresh
           </button>
-          <button onClick={exportExcel} className="flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-3 py-2 rounded-lg">
-            <Download size={14} /> Export Excel
+          <button onClick={exportExcel}
+            className="flex items-center gap-1.5 bg-[#0c3b73] hover:bg-[#0a2f5c] text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+            <Download size={13} /> Export Excel
           </button>
         </div>
       </div>
 
-      {/* KPI Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        <KPI label="Total Companies"       value={uniqueCompanies}  Icon={Building2}    color="blue"   />
-        <KPI label="Total Billed"          value={fmt(totalBilled)} Icon={IndianRupee}  color="violet" />
-        <KPI label="Collected"             value={fmt(collected)}   Icon={CheckCircle}  color="green"  />
-        <KPI label="Outstanding"           value={fmt(outstanding)} Icon={Clock}        color="amber"  />
-        <KPI label="Recovery Rate"         value={`${recoveryRate}%`} sub={`${paidCount} paid`} Icon={Percent} color="teal" />
-        <KPI label="Active Subscriptions"  value={activeCount}      Icon={TrendingUp}   color="blue"   />
+      {/* ── KPI Grid ── */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
+        <KPI label="Companies"        value={uniqueCos}         Icon={Building2}   iconBg="bg-blue-50"   iconColor="text-blue-600"   borderColor="border-l-blue-500"   />
+        <KPI label="Total Billed"     value={fmt(totalBilled)}  Icon={IndianRupee} iconBg="bg-violet-50" iconColor="text-violet-600" borderColor="border-l-violet-500" />
+        <KPI label="Collected"        value={fmt(collected)}    Icon={CheckCircle} iconBg="bg-green-50"  iconColor="text-green-600"  borderColor="border-l-green-500"  />
+        <KPI label="Outstanding"      value={fmt(outstanding)}  Icon={AlertCircle} iconBg="bg-amber-50"  iconColor="text-amber-600"  borderColor="border-l-amber-500"  />
+        <KPI label="Recovery Rate"    value={`${recoveryRate}%`} sub={`${paidCount} paid`} Icon={Percent} iconBg="bg-teal-50" iconColor="text-teal-600" borderColor="border-l-teal-500" />
+        <KPI label="Active Subs"      value={activeCount}       Icon={CreditCard}  iconBg="bg-indigo-50" iconColor="text-indigo-600" borderColor="border-l-indigo-500" />
       </div>
 
-      {/* Status Bar */}
-      <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+      {/* ── Status Bar Card ── */}
+      <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
         <StatusBar paid={paidCount} pending={pendingCount} overdue={overdueCount} total={data.length} />
       </div>
 
-      {/* Tabs + View toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-1 bg-white border border-gray-200 rounded-xl p-1 shadow-sm">
-          {TABS.map(t => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                tab === t ? 'bg-blue-600 text-white shadow' : 'text-gray-600 hover:bg-gray-100'
-              }`}
+      {/* ── Filters ── */}
+      <div className="bg-white rounded-xl border border-gray-200 p-3.5 mb-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-1.5 text-sm font-medium text-gray-500">
+            <Filter size={14} /> Filters
+          </div>
+
+          <Select
+            allowClear
+            placeholder="Payment Status"
+            value={filterPayment}
+            onChange={v => setFilterPayment(v || null)}
+            size="middle"
+            style={{ width: 170 }}
+          >
+            <Option value="PAID">Paid</Option>
+            <Option value="PENDING">Pending</Option>
+            <Option value="UNPAID">Unpaid</Option>
+            <Option value="OVERDUE">Overdue</Option>
+          </Select>
+
+          <Select
+            allowClear
+            placeholder="Subscription Status"
+            value={filterStatus}
+            onChange={v => setFilterStatus(v || null)}
+            size="middle"
+            style={{ width: 185 }}
+          >
+            <Option value="ACTIVE">Active</Option>
+            <Option value="TRIAL">Trial</Option>
+            <Option value="EXPIRED">Expired</Option>
+            <Option value="CANCELLED">Cancelled</Option>
+            <Option value="PENDING">Pending</Option>
+          </Select>
+
+          <Select
+            allowClear
+            placeholder="Billing Cycle"
+            value={filterCycle}
+            onChange={v => setFilterCycle(v || null)}
+            size="middle"
+            style={{ width: 150 }}
+          >
+            <Option value="Monthly">Monthly</Option>
+            <Option value="Yearly">Yearly</Option>
+          </Select>
+
+          {planNames.length > 0 && (
+            <Select
+              allowClear
+              placeholder="Plan Name"
+              value={filterPlanName}
+              onChange={v => setFilterPlanName(v || null)}
+              size="middle"
+              style={{ width: 160 }}
             >
-              {t === 'All' ? `All (${data.length})` : `${t} (${data.filter(r => r.paidStatus === t).length})`}
+              {planNames.map(p => <Option key={p} value={p}>{p}</Option>)}
+            </Select>
+          )}
+
+          {hasFilter && (
+            <button onClick={clearFilters}
+              className="flex items-center gap-1 text-xs text-red-500 hover:text-red-700 font-medium border border-red-200 bg-red-50 px-2.5 py-1.5 rounded-lg">
+              <XCircle size={12} /> Clear
             </button>
-          ))}
-        </div>
-        <div className="flex gap-1 bg-white border border-gray-200 rounded-xl p-1 shadow-sm">
-          <button
-            onClick={() => setView('cards')}
-            className={`px-3 py-1.5 rounded-lg text-sm font-medium ${view === 'cards' ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-100'}`}
-          >
-            Cards
-          </button>
-          <button
-            onClick={() => setView('table')}
-            className={`px-3 py-1.5 rounded-lg text-sm font-medium ${view === 'table' ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-100'}`}
-          >
-            Table
-          </button>
+          )}
+
+          <span className="ml-auto text-xs text-gray-400 font-medium">
+            Showing <span className="text-gray-700 font-bold">{filtered.length}</span> of {data.length} records
+          </span>
         </div>
       </div>
 
-      {/* Content */}
-      {loading ? (
-        <div className="flex items-center justify-center h-40">
-          <RefreshCw className="w-6 h-6 text-blue-500 animate-spin" />
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-200 p-10">
-          <Empty description="No records found" />
-        </div>
-      ) : view === 'cards' ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {filtered.map(row => <CompanyCard key={row._id} row={row} />)}
-        </div>
-      ) : (
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-gray-50 border-b border-gray-200">
-                {columns.map(c => (
-                  <th key={c.title} className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wide">
-                    {c.title}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((row, i) => (
-                <tr key={row._id} className="border-b border-gray-100 hover:bg-gray-50">
-                  {columns.map(c => (
-                    <td key={c.title} className="px-4 py-3 text-gray-700">
-                      {c.render ? c.render(null, row, i) : '�'}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {/* ── Table ── */}
+      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <Table
+          dataSource={filtered}
+          columns={columns}
+          rowKey="_id"
+          loading={loading}
+          pagination={{
+            pageSize: 10,
+            showTotal: (t) => `Total ${t} records`,
+            showSizeChanger: true,
+            pageSizeOptions: ['10', '20', '50'],
+          }}
+          scroll={{ x: 1000 }}
+          size="middle"
+          rowClassName={(r) => {
+            if (['OVERDUE', 'UNPAID'].includes(r.paidStatus)) return 'bg-rose-50/30'
+            if (r.paidStatus === 'PAID') return 'bg-green-50/20'
+            return ''
+          }}
+          locale={{ emptyText: (
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description={
+                <span className="text-gray-400">
+                  {hasFilter ? 'No records match the selected filters' : 'No collection data found'}
+                </span>
+              }
+            />
+          )}}
+        />
+      </div>
     </div>
   )
 }
