@@ -278,6 +278,7 @@ const CrmListing = () => {
           onClose={() => setSubCompany(null)}
           refresh={fetchCompanies}
           preSelectedSchoolId={subCompany._id || subCompany.id}
+          preSelectedCompany={subCompany}
         />
       )}
     </div>

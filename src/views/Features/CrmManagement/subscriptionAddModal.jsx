@@ -504,7 +504,7 @@ const SummaryPanel = ({ school, plan, tab, studentCount, billingMonth, paidStatu
 }
 
 /* ─── main modal ─────────────────────────────────── */
-const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null }) => {
+const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null, preSelectedCompany = null }) => {
   const [schools, setSchools]       = useState([])
   const [plans, setPlans]           = useState([])
   const [loadingSchools, setLS]     = useState(false)
@@ -524,13 +524,19 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
   const [activeTab, setTab]         = useState('Plan')
   const [errors,    setErrors]      = useState({})
 
+  // fetch user count when a company is selected
   useEffect(() => {
     if (!selSchool) { setCount(''); setCountSrc(null); return }
     setLC(true); setCountSrc(null)
     getRequest(`platform/companies/${selSchool}`)
       .then(r => {
-        const n = r?.data?.data?.stats?.totalStudents
-        n != null ? (setCount(String(n)), setCountSrc('auto')) : (setCount(''), setCountSrc(null))
+        const d   = r?.data?.data
+        // try multiple possible keys where user/student count may live
+        const n   = d?.stats?.totalStudents ?? d?.stats?.totalUsers
+                  ?? d?.totalStudents       ?? d?.totalUsers
+                  ?? d?.studentCount        ?? d?.userCount
+        if (n != null) { setCount(String(n)); setCountSrc('auto') }
+        else           { setCount('');        setCountSrc(null) }
         setErrors(p => ({ ...p, studentCount: undefined }))
       })
       .catch(() => { setCount(''); setCountSrc(null) })
@@ -539,7 +545,9 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
 
   useEffect(() => {
     if (!open) return
-    setSelSchool(preSelectedSchoolId || ''); setSelPlan(''); setCount(''); setCountSrc(null)
+    // reset everything, pre-select the company if passed
+    setSelSchool(preSelectedSchoolId || '')
+    setSelPlan(''); setCount(''); setCountSrc(null)
     setQty(1); setPaid('PENDING'); setDue(''); setMonth(''); setRef(''); setErrors({})
     setLS(true)
     getRequest('platform/companies?isPagination=false')
@@ -591,7 +599,11 @@ const SubscriptionModal = ({ open, onClose, refresh, preSelectedSchoolId = null 
 
   const schoolOpts   = schools.map(s => ({ value: s._id, label: s.name || s.schoolName, sub: s.subdomain + '.app', ...s }))
   const planData     = plans.find(p => String(p._id) === String(selPlan))
-  const schoolData   = schools.find(s => String(s._id) === String(selSchool))
+  // merge preSelectedCompany so schoolData is available even before the full list loads
+  const allSchools   = schools.length > 0 ? schools
+                     : (preSelectedCompany ? [preSelectedCompany] : [])
+  const schoolData   = allSchools.find(s => String(s._id || s.id) === String(selSchool))
+                    || (preSelectedCompany && String(preSelectedCompany._id || preSelectedCompany.id) === String(selSchool) ? preSelectedCompany : null)
   const filteredPlans = plans.filter(p => p.planType === activeTab)
 
   /* shared input style with icon padding */
