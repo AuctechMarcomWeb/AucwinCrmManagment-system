@@ -78,8 +78,13 @@ const QuickLoginModal = ({ open, onClose, company }) => {
         url: `platform/companies/${company._id || company.id}/quick-login`,
         cred: { role: selectedRole },
       })
-      const { token, workspace } = res?.data?.data || {}
+      const { token, workspace, user } = res?.data?.data || {}
       if (!token) throw new Error('No token returned')
+
+      // Confirm returned role matches what was selected
+      if (user?.role && user.role !== selectedRole) {
+        throw new Error(`Expected ${ROLE_CONFIG[selectedRole]?.label} but got ${user.role}. Please try again.`)
+      }
 
       setStep('done')
       const url = `${CRM_APP_URL}/auto-login?token=${encodeURIComponent(token)}&workspace=${encodeURIComponent(workspace || company.subdomain || '')}`
@@ -89,7 +94,8 @@ const QuickLoginModal = ({ open, onClose, company }) => {
         handleClose()
       }, 500)
     } catch (err) {
-      setErrorMsg(err?.response?.data?.message || err?.message || 'Login failed')
+      const msg = err?.response?.data?.message || err?.message || 'Login failed'
+      setErrorMsg(msg)
       setStep('error')
     }
   }

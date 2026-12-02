@@ -69,7 +69,7 @@ const AdminSupportList = () => {
       const responseData = res?.data?.data
       const formatted = (responseData?.supports || []).map((item) => ({
         ...item,
-        companyName: item?.schoolId?.schoolName || item?.schoolId?.name || '-',
+        companyName: item?.schoolId?.name || '-',
         createdAt:   dayjs(item.createdAt).format('DD-MM-YYYY'),
       }))
       setSupports(formatted)
@@ -131,7 +131,7 @@ const AdminSupportList = () => {
             <select value={companyId} onChange={(e) => setCompanyId(e.target.value)}
               className="border rounded-lg px-3 py-2 text-sm w-full focus:ring-2 focus:ring-blue-200 focus:outline-none">
               <option value="">All Companies</option>
-              {companies.map((c) => <option key={c._id} value={c._id}>{c.name || c.schoolName}</option>)}
+              {companies.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
             </select>
           </div>
 
