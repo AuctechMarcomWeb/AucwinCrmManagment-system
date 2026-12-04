@@ -1,257 +1,312 @@
 import React, { useState, useEffect } from 'react'
-import { UserPlus, Eye, Phone, Mail, MessageCircle, Globe, Clock, CheckCircle, XCircle, AlertCircle, Trash2 } from 'lucide-react'
-import { Pagination, Tag, Empty, Table, Tooltip, Modal } from 'antd'
+import {
+  Users, Eye, Trash2, RefreshCw, TrendingUp,
+  Phone, Mail, Building2,
+} from 'lucide-react'
+import { Tag, Tooltip, Pagination, Empty, Select } from 'antd'
 import toast from 'react-hot-toast'
-import { getRequest, deleteRequest } from '../../../Helpers'
+import { deleteRequest, getRequest, patchRequest } from '../../../Helpers'
+import DeleteModal from '../../../components/DeleteModal/DeleteModal'
 import Loader from '../../../components/Loading/Loader'
 import LeadDetailModal from './LeadDetailModal'
-import LeadsFilters from './LeadsFilters'
 
-// Status badge config
-const STATUS_CONFIG = {
-  PENDING_VERIFICATION: { color: 'orange',  icon: <Clock size={11} />,        label: 'Pending OTP'   },
-  LEAD:                 { color: 'blue',    icon: <AlertCircle size={11} />,   label: 'Lead'          },
-  VERIFIED:             { color: 'cyan',    icon: <CheckCircle size={11} />,   label: 'Verified'      },
-  PAYMENT_PENDING:      { color: 'gold',    icon: <Clock size={11} />,         label: 'Payment Pending'},
-  COMPLETED:            { color: 'green',   icon: <CheckCircle size={11} />,   label: 'Completed'     },
-  REJECTED:             { color: 'red',     icon: <XCircle size={11} />,       label: 'Rejected'      },
+const { Option } = Select
+
+/* ── Status config ─────────────────────────── */
+const STATUS_CFG = {
+  new:            { color: 'blue',    label: 'New'            },
+  contacted:      { color: 'orange',  label: 'Contacted'      },
+  demo_scheduled: { color: 'purple',  label: 'Demo Scheduled' },
+  demo_done:      { color: 'cyan',    label: 'Demo Done'      },
+  converted:      { color: 'green',   label: 'Converted'      },
+  lost:           { color: 'red',     label: 'Lost'           },
+  junk:           { color: 'default', label: 'Junk'           },
+}
+const SOURCE_LABEL = {
+  website: 'Website', referral: 'Referral', social_media: 'Social Media',
+  facebook: 'Facebook', phone: 'Phone', walk_in: 'Walk-In',
+  advertisement: 'Advertisement', other: 'Other',
 }
 
+/* ── Stat Card ─────────────────────────────── */
+function MiniStat({ label, value, color = 'blue' }) {
+  const cls = {
+    blue:   'bg-blue-50   text-blue-700   border-blue-100',
+    green:  'bg-emerald-50 text-emerald-700 border-emerald-100',
+    orange: 'bg-orange-50  text-orange-700  border-orange-100',
+    purple: 'bg-purple-50  text-purple-700  border-purple-100',
+  }[color] || 'bg-slate-50 text-slate-700 border-slate-100'
+  return (
+    <div className={`rounded-xl border px-4 py-3 ${cls}`}>
+      <p className="text-xs font-medium opacity-70">{label}</p>
+      <p className="text-2xl font-bold leading-tight mt-0.5">{value ?? 0}</p>
+    </div>
+  )
+}
+
+/* ── Main ──────────────────────────────────── */
 const LeadsListing = () => {
-  const [data, setData]       = useState([])
+  const [data,    setData]    = useState([])
+  const [stats,   setStats]   = useState({})
   const [loading, setLoading] = useState(false)
-  const [page, setPage]       = useState(1)
-  const [limit, setLimit]     = useState(10)
-  const [total, setTotal]     = useState(0)
-  const [selected, setSelected] = useState(null)
-  const [modalOpen, setModalOpen] = useState(false)
-  const [deleteTarget, setDeleteTarget] = useState(null)
-  const [deleting, setDeleting] = useState(false)
+  const [page,    setPage]    = useState(1)
+  const [limit,   setLimit]   = useState(10)
+  const [total,   setTotal]   = useState(0)
 
-  const [filters, setFilters] = useState({ search: '', status: null })
+  const [search,   setSearch]   = useState('')
+  const [status,   setStatus]   = useState('')
+  const [source,   setSource]   = useState('')
 
+  const [selected,        setSelected]        = useState(null)
+  const [modalOpen,       setModalOpen]       = useState(false)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [deleteLoading,   setDeleteLoading]   = useState(false)
+
+  /* ── Fetch leads ── */
   const fetchLeads = () => {
     setLoading(true)
-    const params = { page, limit, isPagination: true }
-    if (filters.search)  params.search = filters.search
-    if (filters.status)  params.status = filters.status
+    const p = { page, limit, isPagination: true }
+    if (search) p.search = search
+    if (status) p.status = status
+    if (source) p.source = source
 
-    getRequest(`onboarding/registrations?${new URLSearchParams(params).toString()}`)
+    getRequest(`crm-leads?${new URLSearchParams(p)}`)
       .then((res) => {
-        setData(res?.data?.data?.registrations || [])
-        setTotal(res?.data?.data?.total || 0)
+        const payload = res?.data?.data
+        const list    = Array.isArray(payload) ? payload : (payload?.list || [])
+        setData(list)
+        setTotal(payload?.total || list.length || 0)
       })
       .catch(() => toast.error('Failed to load leads'))
       .finally(() => setLoading(false))
   }
 
-  useEffect(() => { fetchLeads() }, [filters, page, limit])
-
-  const handleDelete = () => {
-    if (!deleteTarget) return
-    setDeleting(true)
-    deleteRequest(`onboarding/registrations/${deleteTarget._id}`)
-      .then(() => {
-        toast.success('Registration deleted successfully')
-        setDeleteTarget(null)
-        fetchLeads()
-      })
-      .catch((err) => toast.error(err?.response?.data?.message || 'Failed to delete'))
-      .finally(() => setDeleting(false))
+  /* ── Fetch stats ── */
+  const fetchStats = () => {
+    getRequest('crm-leads/stats')
+      .then((res) => setStats(res?.data?.data || {}))
+      .catch(() => {})
   }
 
-  const columns = [
-    {
-      title: 'Sr.',
-      key: 'sr',
-      align: 'center',
-      width: 55,
-      render: (_, __, i) => (page - 1) * limit + i + 1,
-    },
-    {
-      title: 'Contact Person',
-      key: 'contact',
-      render: (_, row) => (
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-[#0c3b73]/10 flex items-center justify-center flex-shrink-0 border border-[#0c3b73]/20">
-            <span className="text-sm font-semibold text-[#0c3b73] uppercase">
-              {(row.contactName || row.schoolName || '?')[0]}
-            </span>
-          </div>
-          <div>
-            <p className="font-medium text-gray-800 text-sm leading-tight">
-              {row.contactName || row.schoolName || '—'}
-            </p>
-            <p className="text-xs text-gray-400 mt-0.5">
-              {row.schoolEmail}
-            </p>
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: 'Subdomain',
-      dataIndex: 'subdomain',
-      align: 'center',
-      render: (sub) =>
-        sub ? (
-          <div className="flex items-center justify-center gap-1">
-            <Globe size={11} className="text-gray-400" />
-            <span className="font-mono text-xs text-gray-600 bg-gray-50 px-2 py-0.5 rounded border border-gray-200">
-              {sub}
-            </span>
-          </div>
-        ) : <span className="text-gray-400 text-xs">—</span>,
-    },
-    {
-      title: 'Mobile / WhatsApp',
-      key: 'mobile',
-      align: 'center',
-      render: (_, row) => (
-        <div className="flex flex-col items-center gap-1">
-          {row.mobileNo && (
-            <div className="flex items-center gap-1 text-xs text-gray-600">
-              <Phone size={11} className="text-gray-400" />
-              {row.mobileNo}
-            </div>
-          )}
-          {row.whatsappNo && row.whatsappNo !== row.mobileNo && (
-            <div className="flex items-center gap-1 text-xs text-green-600">
-              <MessageCircle size={11} />
-              {row.whatsappNo}
-            </div>
-          )}
-          {(!row.mobileNo && !row.whatsappNo) && (
-            <span className="text-gray-400 text-xs">—</span>
-          )}
-        </div>
-      ),
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      align: 'center',
-      render: (status) => {
-        const cfg = STATUS_CONFIG[status] || { color: 'default', label: status, icon: null }
-        return (
-          <Tag color={cfg.color} className="flex items-center gap-1 w-fit mx-auto text-xs px-2 py-0.5">
-            {cfg.icon}
-            {cfg.label}
-          </Tag>
-        )
-      },
-    },
-    {
-      title: 'Company Name',
-      key: 'schoolName',
-      render: (_, row) =>
-        row.status === 'COMPLETED' && row.schoolName
-          ? <span className="text-xs font-medium text-gray-700">{row.schoolName}</span>
-          : <span className="text-xs text-gray-400 italic">Not filled yet</span>,
-    },
-    {
-      title: 'Source',
-      dataIndex: 'source',
-      align: 'center',
-      render: (src) => (
-        <Tag color="geekblue" className="text-xs capitalize">
-          {src || 'website'}
-        </Tag>
-      ),
-    },
-    {
-      title: 'Date',
-      dataIndex: 'createdAt',
-      align: 'center',
-      render: (date) =>
-        date ? (
-          <Tooltip title={new Date(date).toLocaleString('en-IN')}>
-            <span className="text-xs text-gray-500">
-              {new Date(date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
-            </span>
-          </Tooltip>
-        ) : '—',
-    },
-    {
-      title: 'Action',
-      key: 'action',
-      align: 'center',
-      width: 90,
-      render: (_, row) => (
-        <div className="flex items-center justify-center gap-1">
-          <button
-            onClick={(e) => { e.stopPropagation(); setSelected(row); setModalOpen(true) }}
-            className="p-1.5 text-[#0c3b73] hover:bg-[#0c3b73]/10 rounded-md transition"
-            title="View details"
-          >
-            <Eye size={15} />
-          </button>
-          <button
-            onClick={(e) => { e.stopPropagation(); setDeleteTarget(row) }}
-            className="p-1.5 text-red-500 hover:bg-red-50 rounded-md transition"
-            title="Delete registration"
-          >
-            <Trash2 size={15} />
-          </button>
-        </div>
-      ),
-    },
-  ]
+  useEffect(() => { fetchLeads() }, [page, limit, search, status, source])
+  useEffect(() => { fetchStats() }, [])
+
+  /* ── Delete ── */
+  const confirmDelete = async () => {
+    if (!selected) return
+    setDeleteLoading(true)
+    try {
+      await deleteRequest(`crm-leads/${selected._id}`)
+      toast.success('Lead deleted')
+      setShowDeleteModal(false)
+      setSelected(null)
+      fetchLeads()
+      fetchStats()
+    } catch { toast.error('Delete failed') }
+    finally  { setDeleteLoading(false) }
+  }
+
+  const clear = () => { setSearch(''); setStatus(''); setSource(''); setPage(1) }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen space-y-4">
+
       {/* Header */}
-      <div className="bg-white p-4 rounded-lg border border-gray-200 mb-4 flex justify-between items-center">
+      <div className="bg-white p-4 rounded-xl border border-gray-200 flex justify-between items-center flex-wrap gap-3">
         <div>
           <h1 className="text-lg font-semibold flex items-center gap-2 text-gray-800">
-            <UserPlus size={20} className="text-[#e24028]" />
-            Leads & Registrations
+            <Users size={20} className="text-[#e24028]" />
+            Leads &amp; Registrations
           </h1>
-          <p className="text-sm text-gray-500">
-            Website registrations — OTP verified leads and completed companies
-          </p>
+          <p className="text-sm text-gray-500">Businesses interested in using the CRM — Total: {total}</p>
         </div>
-        {/* Stats badges */}
-        <div className="flex gap-2 flex-wrap">
-          {[
-            { label: 'Total', val: total,                      color: 'bg-gray-100 text-gray-700' },
-          ].map(({ label, val, color }) => (
-            <span key={label} className={`text-xs font-semibold px-3 py-1.5 rounded-full ${color}`}>
-              {label}: {val}
-            </span>
-          ))}
-        </div>
+        <button
+          onClick={() => { fetchLeads(); fetchStats() }}
+          className="border border-gray-200 hover:bg-gray-50 text-gray-600 px-3 py-2 rounded-lg flex items-center gap-2 text-sm transition"
+        >
+          <RefreshCw size={14} /> Refresh
+        </button>
       </div>
 
+      {/* Stats */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <MiniStat label="Total"         value={stats.total}           color="blue"   />
+        <MiniStat label="New"           value={stats.new}             color="blue"   />
+        <MiniStat label="Demo Scheduled" value={stats.demo_scheduled} color="purple" />
+        <MiniStat label="Converted"     value={stats.converted}       color="green"  />
+        <MiniStat label="Trial Requests" value={stats.trial_requested} color="orange" />
+        <MiniStat label="This Month"    value={stats.this_month}      color="blue"   />
+      </div>
+
+      {/* Conversion rate */}
+      {stats.total > 0 && (
+        <div className="bg-white rounded-xl border border-emerald-100 px-4 py-3 flex items-center gap-3">
+          <TrendingUp size={18} className="text-emerald-600" />
+          <span className="text-sm font-medium text-slate-700">
+            Conversion Rate:{' '}
+            <span className="text-emerald-700 font-bold">{stats.conversion_rate}%</span>
+          </span>
+          <span className="text-xs text-slate-400">
+            ({stats.converted} converted out of {stats.total})
+          </span>
+        </div>
+      )}
+
       {/* Filters */}
-      <LeadsFilters
-        appliedFilters={filters}
-        onApply={(f) => { setFilters(f); setPage(1) }}
-        onClear={() => { setFilters({ search: '', status: null }); setPage(1) }}
-      />
+      <div className="bg-white p-3 rounded-xl border border-gray-200 flex flex-wrap gap-3 items-center">
+        <input
+          value={search}
+          onChange={(e) => { setSearch(e.target.value); setPage(1) }}
+          placeholder="Search name, email, company…"
+          className="h-9 px-3 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0c3b73] w-56"
+        />
+        <Select
+          value={status || undefined}
+          onChange={(v) => { setStatus(v || ''); setPage(1) }}
+          allowClear placeholder="Status" size="middle" style={{ width: 150 }}
+        >
+          {Object.entries(STATUS_CFG).map(([v, c]) => (
+            <Option key={v} value={v}>{c.label}</Option>
+          ))}
+        </Select>
+        <Select
+          value={source || undefined}
+          onChange={(v) => { setSource(v || ''); setPage(1) }}
+          allowClear placeholder="Source" size="middle" style={{ width: 140 }}
+        >
+          {Object.entries(SOURCE_LABEL).map(([v, l]) => (
+            <Option key={v} value={v}>{l}</Option>
+          ))}
+        </Select>
+        {(search || status || source) && (
+          <button onClick={clear} className="text-xs text-red-500 hover:text-red-700 underline">
+            Clear
+          </button>
+        )}
+      </div>
 
       {/* Table */}
-      <div className="bg-white rounded-lg border border-gray-200 overflow-x-auto">
-        {loading ? (
-          <div className="p-8 text-center"><Loader /><p className="text-sm text-gray-400 mt-2">Loading...</p></div>
-        ) : (
-          <Table
-            columns={columns}
-            dataSource={data}
-            rowKey="_id"
-            pagination={false}
-            locale={{ emptyText: <Empty description="No leads found" /> }}
-            scroll={{ x: 'max-content' }}
-            onRow={(row) => ({
-              onClick: () => { setSelected(row); setModalOpen(true) },
-              style: { cursor: 'pointer' },
-            })}
-            rowClassName={(row) =>
-              row.status === 'LEAD' ? 'bg-blue-50/30' :
-              row.status === 'COMPLETED' ? 'bg-green-50/20' : ''
-            }
-          />
+      <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto relative min-h-[200px]">
+        {loading && (
+          <div className="absolute inset-0 z-10 bg-white/70 flex flex-col items-center justify-center">
+            <Loader /><p className="text-sm text-gray-400 mt-2">Loading…</p>
+          </div>
         )}
+
+        <table className="w-full text-sm border-collapse">
+          <thead className="bg-gray-50 text-gray-600 text-xs uppercase tracking-wide">
+            <tr>
+              <th className="px-4 py-3 text-center w-12">Sr.</th>
+              <th className="px-4 py-3 text-left">Contact</th>
+              <th className="px-4 py-3 text-left">Company</th>
+              <th className="px-4 py-3 text-center">Source</th>
+              <th className="px-4 py-3 text-center">Status</th>
+              <th className="px-4 py-3 text-center">Trial</th>
+              <th className="px-4 py-3 text-center">Date</th>
+              <th className="px-4 py-3 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {!loading && data.length === 0 && (
+              <tr>
+                <td colSpan={8}>
+                  <div className="flex items-center justify-center py-12 text-gray-400">
+                    <Empty description="No leads found" />
+                  </div>
+                </td>
+              </tr>
+            )}
+            {data.map((row, i) => (
+              <tr
+                key={row._id}
+                className="hover:bg-gray-50 cursor-pointer transition"
+                onClick={() => { setSelected(row); setModalOpen(true) }}
+              >
+                {/* Sr */}
+                <td className="px-4 py-3 text-center text-gray-500">
+                  {(page - 1) * limit + i + 1}
+                </td>
+
+                {/* Contact */}
+                <td className="px-4 py-3">
+                  <p className="font-medium text-gray-800 leading-tight">{row.full_name}</p>
+                  {row.email && (
+                    <p className="text-xs text-gray-400 flex items-center gap-1 mt-0.5">
+                      <Mail size={10} /> {row.email}
+                    </p>
+                  )}
+                  {row.phone && (
+                    <p className="text-xs text-gray-400 flex items-center gap-1">
+                      <Phone size={10} /> {row.phone}
+                    </p>
+                  )}
+                </td>
+
+                {/* Company */}
+                <td className="px-4 py-3">
+                  {row.company_name
+                    ? <div className="flex items-center gap-1.5">
+                        <Building2 size={13} className="text-gray-400 flex-shrink-0" />
+                        <span className="text-sm text-gray-700">{row.company_name}</span>
+                      </div>
+                    : <span className="text-gray-400 text-xs">—</span>}
+                </td>
+
+                {/* Source */}
+                <td className="px-4 py-3 text-center">
+                  <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
+                    {SOURCE_LABEL[row.source] || row.source || '—'}
+                  </span>
+                </td>
+
+                {/* Status */}
+                <td className="px-4 py-3 text-center">
+                  <Tag color={STATUS_CFG[row.status]?.color || 'default'} className="text-xs">
+                    {STATUS_CFG[row.status]?.label || row.status}
+                  </Tag>
+                </td>
+
+                {/* Trial */}
+                <td className="px-4 py-3 text-center">
+                  {row.trial_requested
+                    ? <span className="text-xs bg-orange-50 text-orange-600 border border-orange-200 px-2 py-0.5 rounded-full font-medium">Yes</span>
+                    : <span className="text-xs text-gray-400">No</span>}
+                </td>
+
+                {/* Date */}
+                <td className="px-4 py-3 text-center">
+                  <span className="text-xs text-gray-500">
+                    {row.created_at
+                      ? new Date(row.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+                      : '—'}
+                  </span>
+                </td>
+
+                {/* Actions */}
+                <td className="px-4 py-3 text-center" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex items-center justify-center gap-1.5">
+                    <Tooltip title="View">
+                      <button
+                        onClick={() => { setSelected(row); setModalOpen(true) }}
+                        className="w-8 h-8 flex items-center justify-center rounded-full text-green-600 hover:bg-green-100 transition"
+                      >
+                        <Eye size={14} />
+                      </button>
+                    </Tooltip>
+                    <Tooltip title="Delete">
+                      <button
+                        onClick={() => { setSelected(row); setShowDeleteModal(true) }}
+                        className="w-8 h-8 flex items-center justify-center rounded-full text-red-500 hover:bg-red-50 transition"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </Tooltip>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
         {!loading && data.length > 0 && (
           <div className="px-5 py-3 border-t border-gray-100 flex items-center justify-between">
@@ -259,12 +314,9 @@ const LeadsListing = () => {
               Showing {(page - 1) * limit + 1}–{Math.min(page * limit, total)} of {total}
             </p>
             <Pagination
-              current={page}
-              pageSize={limit}
-              total={total}
-              pageSizeOptions={['10', '20', '50']}
-              showSizeChanger
-              onChange={(p) => setPage(p)}
+              current={page} pageSize={limit} total={total}
+              pageSizeOptions={['10','20','50']} showSizeChanger
+              onChange={setPage}
               onShowSizeChange={(_, s) => { setLimit(s); setPage(1) }}
               size="small"
             />
@@ -278,50 +330,20 @@ const LeadsListing = () => {
           open={modalOpen}
           data={selected}
           onClose={() => { setModalOpen(false); setSelected(null) }}
-          onRefresh={fetchLeads}
+          onRefresh={() => { fetchLeads(); fetchStats() }}
         />
       )}
 
-      {/* Delete Confirmation Modal */}
-      <Modal
-        open={!!deleteTarget}
-        onCancel={() => !deleting && setDeleteTarget(null)}
-        onOk={handleDelete}
-        okText="Yes, Delete"
-        cancelText="Cancel"
-        okButtonProps={{
-          danger: true,
-          loading: deleting,
-        }}
-        title={
-          <div className="flex items-center gap-2 text-red-600">
-            <Trash2 size={17} />
-            <span>Delete Registration</span>
-          </div>
-        }
-        centered
-        width={420}
-      >
-        {deleteTarget && (
-          <div className="py-2">
-            <p className="text-gray-700 text-sm mb-3">
-              Are you sure you want to delete this registration? This action cannot be undone.
-            </p>
-            <div className="bg-gray-50 rounded-lg p-3 border border-gray-200 text-sm space-y-1">
-              <p className="font-semibold text-gray-800">{deleteTarget.contactName || deleteTarget.schoolName || '—'}</p>
-              <p className="text-gray-500 text-xs">{deleteTarget.schoolEmail}</p>
-              {deleteTarget.subdomain && (
-                <p className="text-gray-400 text-xs font-mono">{deleteTarget.subdomain}.schoolcloudx.com</p>
-              )}
-              {deleteTarget.status === 'COMPLETED' && (
-                <p className="text-red-500 text-xs mt-2 font-medium">
-                  ⚠️ This is a completed company — deletion will be blocked by the server.
-                </p>
-              )}
-            </div>
-          </div>
-        )}
-      </Modal>
+      {/* Delete Modal */}
+      <DeleteModal
+        open={showDeleteModal}
+        title="Delete Lead"
+        description="This action cannot be undone."
+        itemName={selected?.full_name}
+        loading={deleteLoading}
+        onConfirm={confirmDelete}
+        onCancel={() => { setShowDeleteModal(false); setSelected(null) }}
+      />
     </div>
   )
 }
