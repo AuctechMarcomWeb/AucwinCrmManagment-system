@@ -126,8 +126,19 @@ const AppDetails = () => {
     if (!id) return
     setLoading(true)
     getRequest(`platform/companies/${id}`)
-      .then((res) => setData(res?.data?.data || res?.data || null))
-      .catch(() => toast.error('Failed to load workspace details'))
+      .then((res) => {
+        console.log('🔍 Full API Response:', res)
+        console.log('🔍 res.data:', res?.data)
+        console.log('🔍 res.data.data:', res?.data?.data)
+        const responseData = res?.data?.data || res?.data || null
+        console.log('🔍 Final data being set:', responseData)
+        console.log('🔍 Credentials in data:', responseData?.credentials)
+        setData(responseData)
+      })
+      .catch((err) => {
+        console.error('❌ API Error:', err)
+        toast.error('Failed to load workspace details')
+      })
       .finally(() => setLoading(false))
   }, [id])
 
@@ -164,6 +175,11 @@ const AppDetails = () => {
   const isActive  = data.is_active !== false && data.isActive !== false
   const software  = data.software || 'crm'
   const createdAt = data.created_at || data.createdAt
+  
+  // Debug logging
+  console.log('🎯 Rendering AppDetails with data:', data)
+  console.log('🎯 Credentials available:', data.credentials)
+  console.log('🎯 Credentials check:', !!data.credentials)
 
   return (
     <div className="min-h-screen space-y-5">
@@ -266,6 +282,14 @@ const AppDetails = () => {
 
         {/* Credentials */}
         <div>
+          {(() => {
+            console.log('🔑 Rendering Credentials Section')
+            console.log('🔑 data.credentials:', data.credentials)
+            console.log('🔑 Type:', typeof data.credentials)
+            console.log('🔑 Is truthy:', !!data.credentials)
+            return null
+          })()}
+          
           {data.credentials ? (
             <CredentialsCard credentials={data.credentials} />
           ) : (
@@ -275,6 +299,7 @@ const AppDetails = () => {
               </div>
               <p className="text-sm font-medium text-slate-600">No credentials available</p>
               <p className="text-xs text-slate-400">Admin credentials will appear here once generated.</p>
+              <p className="text-xs text-red-400 mt-2">Debug: {JSON.stringify(data.credentials)}</p>
             </div>
           )}
         </div>

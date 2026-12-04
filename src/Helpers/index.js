@@ -4,6 +4,10 @@ import Cookies from 'js-cookie'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL
 
+// Debug: Log the BASE_URL being used
+console.log('🔧 API BASE_URL:', BASE_URL)
+console.log('🔧 All Env Variables:', import.meta.env)
+
 export const COOKIE_NAME = 'aucwin_crm_admin'
 
 // Owner workspace — fixed for Super Admin CRM panel
