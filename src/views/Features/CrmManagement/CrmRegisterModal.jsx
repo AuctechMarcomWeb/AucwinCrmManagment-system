@@ -89,7 +89,6 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
     setSubdomainStatus('checking')
     subdomainTimer.current = setTimeout(async () => {
       try {
-        // Try platform check-subdomain; if 404 just reset
         const res = await postRequest({ url: 'platform/check-subdomain', cred: { subdomain: value, software: form.software } })
         const available = res?.data?.data?.available
         if (typeof available === 'boolean') { setSubdomainStatus(available ? 'available' : 'taken'); return }
@@ -146,7 +145,6 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
     setLoading(true)
     try {
       if (isEdit) {
-        // PATCH update — name, is_active only (backend supports these)
         const payload = {}
         if (form.company_name.trim()) payload.name      = form.company_name.trim()
         if (typeof form.isActive === 'boolean') payload.is_active = form.isActive
@@ -154,7 +152,6 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
         await patchRequest({ url: `platform/companies/${editData._id || editData.id}`, cred: payload })
         toast.success('Company updated successfully')
       } else {
-        // POST create — backend expects company_name, subdomain, email, password
         const payload = {
           company_name: form.company_name.trim(),
           subdomain:    form.subdomain.trim(),
@@ -238,7 +235,7 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
             value={form.subdomain}
             disabled={isEdit}
             onChange={(e) => {
-              const v = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '')
+              const v = e.target.value.toLowerCase().replace(/[^a-z0-9]/g, '')
               set('subdomain', v)
               checkSubdomain(v)
             }}
@@ -253,6 +250,7 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
         <div>
           <label className="block text-xs font-semibold text-gray-600 mb-1">
             Software Type <span className="text-red-500">*</span>
+            {isEdit && <span className="text-gray-400 font-normal ml-1">(cannot change after creation)</span>}
           </label>
           <div className="grid grid-cols-2 gap-2">
             {[
@@ -262,9 +260,7 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
               <div
                 key={value}
                 onClick={() => !isEdit && set('software', value)}
-                className={`border-2 rounded-xl p-3 cursor-pointer transition-all ${
-                  isEdit ? 'cursor-default' : ''
-                } ${
+                className={`border-2 rounded-xl p-3 ${isEdit ? 'cursor-default opacity-70' : 'cursor-pointer'} transition-all ${
                   form.software === value
                     ? `border-[#0c3b73] bg-blue-50`
                     : 'border-gray-200 hover:border-gray-300 bg-white'
@@ -288,6 +284,59 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
           </div>
           {errors.software && <p className="text-xs text-red-500 mt-1">{errors.software}</p>}
         </div>
+
+        {/* ── Database URI (Edit Mode - Editable) ── */}
+        {isEdit && (
+          <div>
+            <label className="block text-xs font-semibold text-gray-600 mb-1">
+              Database URI <span className="text-gray-400 font-normal">(optional)</span>
+            </label>
+            <input
+              value={form.db_uri}
+              onChange={(e) => set('db_uri', e.target.value)}
+              placeholder="mongodb+srv://..."
+              className="w-full h-9 px-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0c3b73] focus:border-[#0c3b73] font-mono"
+            />
+          </div>
+        )}
+
+        {/* ── Database URI (view only in edit mode) ── */}
+        {isEdit && form.db_uri && (
+          <div className="border border-blue-100 rounded-xl p-3 bg-blue-50">
+            <div className="flex items-center gap-2 mb-2">
+              <svg className="w-4 h-4 text-[#0c3b73]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+              </svg>
+              <label className="text-xs font-semibold text-[#0c3b73]">
+                Database URI
+              </label>
+              <span className="text-xs text-gray-500">(Read Only)</span>
+            </div>
+            <div className="bg-white border border-gray-200 rounded-lg p-2.5">
+              <p className="text-xs font-mono text-gray-700 break-all leading-relaxed">
+                {form.db_uri}
+              </p>
+            </div>
+            <p className="text-xs text-gray-500 mt-2">
+              ⚠️ Changing database URI requires backend migration. Contact system administrator.
+            </p>
+          </div>
+        )}
+
+        {/* ── Show warning if no DB URI in edit mode ── */}
+        {isEdit && !form.db_uri && (
+          <div className="border border-amber-100 rounded-xl p-3 bg-amber-50">
+            <div className="flex items-center gap-2 mb-1">
+              <svg className="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <span className="text-xs font-semibold text-amber-700">No Database URI configured</span>
+            </div>
+            <p className="text-xs text-gray-500">
+              This workspace may not have a custom database configured or it's using a shared database.
+            </p>
+          </div>
+        )}
 
         {/* ── Admin credentials (create only) ── */}
         {!isEdit && (

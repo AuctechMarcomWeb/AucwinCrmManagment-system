@@ -53,6 +53,9 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
   /* ── Prefill edit / reset new ── */
   useEffect(() => {
     if (editData) {
+      console.log('🔍 Edit Data Received:', editData)
+      console.log('🔍 dbUri:', editData.dbUri)
+      console.log('🔍 db_uri:', editData.db_uri)
       setForm({
         company_name: editData.name         || '',
         subdomain:    editData.subdomain     || '',
@@ -89,7 +92,6 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
     setSubdomainStatus('checking')
     subdomainTimer.current = setTimeout(async () => {
       try {
-        // Try platform check-subdomain; if 404 just reset
         const res = await postRequest({ url: 'platform/check-subdomain', cred: { subdomain: value, software: form.software } })
         const available = res?.data?.data?.available
         if (typeof available === 'boolean') { setSubdomainStatus(available ? 'available' : 'taken'); return }
@@ -146,14 +148,13 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
     setLoading(true)
     try {
       if (isEdit) {
-        // PATCH update — name, is_active only (backend supports these)
         const payload = {}
         if (form.company_name.trim()) payload.name      = form.company_name.trim()
         if (typeof form.isActive === 'boolean') payload.is_active = form.isActive
+        if (form.logo) payload.logo = form.logo
         await patchRequest({ url: `platform/companies/${editData._id || editData.id}`, cred: payload })
         toast.success('Company updated successfully')
       } else {
-        // POST create — backend expects company_name, subdomain, email, password
         const payload = {
           company_name: form.company_name.trim(),
           subdomain:    form.subdomain.trim(),
@@ -162,6 +163,7 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
           password:     form.password,
         }
         if (form.full_name.trim())  payload.full_name = form.full_name.trim()
+        if (form.logo)              payload.logo      = form.logo
         if (form.useCustomDb && form.db_uri.trim()) payload.db_uri = form.db_uri.trim()
         await postRequest({ url: 'platform/companies', cred: payload })
         toast.success('Company registered successfully!')
@@ -251,6 +253,7 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
         <div>
           <label className="block text-xs font-semibold text-gray-600 mb-1">
             Software Type <span className="text-red-500">*</span>
+            {isEdit && <span className="text-gray-400 font-normal ml-1">(cannot change after creation)</span>}
           </label>
           <div className="grid grid-cols-2 gap-2">
             {[
@@ -260,9 +263,7 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
               <div
                 key={value}
                 onClick={() => !isEdit && set('software', value)}
-                className={`border-2 rounded-xl p-3 cursor-pointer transition-all ${
-                  isEdit ? 'cursor-default' : ''
-                } ${
+                className={`border-2 rounded-xl p-3 ${isEdit ? 'cursor-default opacity-70' : 'cursor-pointer'} transition-all ${
                   form.software === value
                     ? `border-[#0c3b73] bg-blue-50`
                     : 'border-gray-200 hover:border-gray-300 bg-white'
@@ -286,6 +287,44 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
           </div>
           {errors.software && <p className="text-xs text-red-500 mt-1">{errors.software}</p>}
         </div>
+
+        {/* ── Database URI (view only in edit mode) ── */}
+        {isEdit && form.db_uri && (
+          <div className="border border-blue-100 rounded-xl p-3 bg-blue-50">
+            <div className="flex items-center gap-2 mb-2">
+              <svg className="w-4 h-4 text-[#0c3b73]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+              </svg>
+              <label className="text-xs font-semibold text-[#0c3b73]">
+                Database URI
+              </label>
+              <span className="text-xs text-gray-500">(Read Only)</span>
+            </div>
+            <div className="bg-white border border-gray-200 rounded-lg p-2.5">
+              <p className="text-xs font-mono text-gray-700 break-all leading-relaxed">
+                {form.db_uri}
+              </p>
+            </div>
+            <p className="text-xs text-gray-500 mt-2">
+              ⚠️ Changing database URI requires backend migration. Contact system administrator.
+            </p>
+          </div>
+        )}
+
+        {/* ── Show warning if no DB URI in edit mode ── */}
+        {isEdit && !form.db_uri && (
+          <div className="border border-amber-100 rounded-xl p-3 bg-amber-50">
+            <div className="flex items-center gap-2 mb-1">
+              <svg className="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <span className="text-xs font-semibold text-amber-700">No Database URI configured</span>
+            </div>
+            <p className="text-xs text-gray-500">
+              This workspace may not have a custom database configured or it's using a shared database.
+            </p>
+          </div>
+        )}
 
         {/* ── Admin credentials (create only) ── */}
         {!isEdit && (
@@ -334,6 +373,19 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
         {/* ── Active toggle (edit only) ── */}
         {isEdit && (
           <div>
+            {/* 🔴 DEBUG BOX - Shows database info */}
+            <div className="border-4 border-red-500 p-4 bg-red-100 rounded-xl mb-4">
+              <p className="font-bold text-red-700 text-base mb-2">🔴 DEBUG - Database Info</p>
+              <div className="text-xs space-y-1 font-mono bg-white p-2 rounded">
+                <p>isEdit: <strong>{String(isEdit)}</strong></p>
+                <p>form.db_uri: <strong className="text-blue-600">"{form.db_uri || 'EMPTY/UNDEFINED'}"</strong></p>
+                <p>Has db_uri in form: <strong>{String(!!form.db_uri)}</strong></p>
+                <p>editData.dbUri: <strong className="text-green-600">"{editData?.dbUri || 'EMPTY/UNDEFINED'}"</strong></p>
+                <p>editData.db_uri: <strong className="text-green-600">"{editData?.db_uri || 'EMPTY/UNDEFINED'}"</strong></p>
+                <p>editData keys: <strong>{editData ? Object.keys(editData).join(', ') : 'NO EDITDATA'}</strong></p>
+              </div>
+            </div>
+
             <label className="flex items-center gap-2 cursor-pointer select-none">
               <input
                 type="checkbox"
