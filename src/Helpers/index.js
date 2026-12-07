@@ -10,8 +10,8 @@ console.log('🔧 All Env Variables:', import.meta.env)
 
 export const COOKIE_NAME = 'aucwin_crm_admin'
 
-// Owner workspace — fixed for Super Admin CRM panel
-const WORKSPACE_ID = 'aucwin-crm'
+// Platform workspace — for managing all companies
+const WORKSPACE_ID = import.meta.env.VITE_WORKSPACE_ID || 'platform'
 
 const getHeaders = () => {
   const tok = Cookies.get(COOKIE_NAME)

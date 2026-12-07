@@ -4,7 +4,33 @@ import { LogIn, Loader2, UserCog, User, Users, Check, AlertTriangle, RefreshCw, 
 import toast from 'react-hot-toast'
 import { getRequest, postRequest } from '../../../Helpers'
 
-const CRM_APP_URL = (import.meta.env.VITE_CRM_APP_URL || 'http://localhost:5173').replace(/\/$/, '')
+// Smart CRM app URL detection - works with any domain
+const getCrmAppUrl = () => {
+  // Check environment variable first
+  const envUrl = import.meta.env.VITE_CRM_APP_URL;
+  if (envUrl) return envUrl.replace(/\/$/, '');
+  
+  // Fallback: guess based on current location
+  const protocol = window.location.protocol;
+  const port = window.location.port;
+  
+  // If on localhost:5181 (CRM Management), CRM app is likely on localhost:5173
+  if (window.location.hostname === 'localhost' && port === '5181') {
+    return `${protocol}//localhost:5173`;
+  }
+  
+  // For production: if on admin.aucwin.com, app is on app.aucwin.com
+  const host = window.location.hostname;
+  if (host.startsWith('admin.')) {
+    const appHost = host.replace('admin.', 'app.');
+    return `${protocol}//${appHost}`;
+  }
+  
+  // Default fallback
+  return 'http://localhost:5173';
+};
+
+const CRM_APP_URL = getCrmAppUrl();
 
 const ROLE_CONFIG = {
   super_admin: { label: 'Super Admin', desc: 'Full workspace control', icon: UserCog, color: '#0c3b73', bg: '#e8f0fb' },
@@ -74,10 +100,19 @@ const QuickLoginModal = ({ open, onClose, company }) => {
   const handleLogin = async () => {
     setStep('logging-in')
     try {
+      console.log('🔐 Quick Login Request:', {
+        companyId: company._id || company.id,
+        role: selectedRole,
+        subdomain: company.subdomain
+      })
+
       const res = await postRequest({
         url: `platform/companies/${company._id || company.id}/quick-login`,
         cred: { role: selectedRole },
       })
+
+      console.log('✅ Quick Login Response:', res?.data)
+
       const { token, workspace, user } = res?.data?.data || {}
       if (!token) throw new Error('No token returned')
 
@@ -89,11 +124,16 @@ const QuickLoginModal = ({ open, onClose, company }) => {
       setStep('done')
       const url = `${CRM_APP_URL}/auto-login?token=${encodeURIComponent(token)}&workspace=${encodeURIComponent(workspace || company.subdomain || '')}`
 
+      console.log('🔗 Opening URL:', url)
+      console.log('🌐 CRM_APP_URL:', CRM_APP_URL)
+      console.log('🏢 Workspace:', workspace || company.subdomain)
+
       setTimeout(() => {
         window.open(url, '_blank', 'noopener,noreferrer')
         handleClose()
       }, 500)
     } catch (err) {
+      console.error('❌ Quick Login Error:', err)
       const msg = err?.response?.data?.message || err?.message || 'Login failed'
       setErrorMsg(msg)
       setStep('error')

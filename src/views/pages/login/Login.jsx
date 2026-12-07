@@ -29,7 +29,7 @@ const Login = () => {
     e.preventDefault()
     setLoading(true)
 
-    postRequest({ url: 'auth/login', cred: formData })
+    postRequest({ url: 'platform-auth/login', cred: formData })
       .then((res) => {
         setLoading(false)
         const { token, user } = res?.data?.data || {}
