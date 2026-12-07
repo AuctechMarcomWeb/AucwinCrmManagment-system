@@ -252,10 +252,9 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
             Software Type <span className="text-red-500">*</span>
             {isEdit && <span className="text-gray-400 font-normal ml-1">(cannot change after creation)</span>}
           </label>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2">
             {[
               { value: 'crm', label: 'CRM', desc: 'Lead & Client management', color: 'blue' },
-              { value: 'hr',  label: 'HR',  desc: 'Human Resource management', color: 'green' },
             ].map(({ value, label, desc, color }) => (
               <div
                 key={value}
@@ -282,6 +281,9 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
               </div>
             ))}
           </div>
+          <p className="text-xs text-gray-400 mt-2">
+            ℹ️ Currently only CRM software is available. HR and other modules coming soon.
+          </p>
           {errors.software && <p className="text-xs text-red-500 mt-1">{errors.software}</p>}
         </div>
 
