@@ -9,6 +9,7 @@ import CrmFilters from './CrmFilters'
 import CrmRegisterModal from './CrmRegisterModal'
 import QuickLoginModal from './QuickLoginModal'
 import SubscriptionModal from './subscriptionAddModal'
+import UsersListModal from './UsersListModal'
 import DeleteModal from '../../../components/DeleteModal/DeleteModal'
 import AppTable, { Td } from '../../../components/AppTable'
 import { useNavigate } from 'react-router-dom'
@@ -36,6 +37,7 @@ const CrmListing = () => {
   const [quickLoginId, setQuickLoginId]           = useState(null)
   const [quickLoginCompany, setQuickLoginCompany] = useState(null)
   const [subCompany, setSubCompany]               = useState(null)  // subscription modal
+  const [usersModalCompany, setUsersModalCompany] = useState(null)  // users list modal
 
   /* ── Fetch ── */
   const fetchCompanies = () => {
@@ -98,6 +100,7 @@ const CrmListing = () => {
     { key: 'company',    label: 'Company',    align: 'left',   width: 230 },
     { key: 'subdomain',  label: 'Subdomain',  align: 'center', width: 190 },
     { key: 'software',   label: 'Software',   align: 'center', width: 120 },
+    { key: 'users',      label: 'Registered Users', align: 'center', width: 150 },
     { key: 'status',     label: 'Status',     align: 'center', width: 120 },
     { key: 'registered', label: 'Registered', align: 'center', width: 130 },
     { key: 'actions',    label: 'Actions',    align: 'center', width: 230, sticky: 'right' },
@@ -176,6 +179,24 @@ const CrmListing = () => {
               <Tag color={SOFTWARE_COLOR[row.software || 'crm'] || 'default'} className="text-xs capitalize">
                 {SOFTWARE_LABEL[row.software || 'crm'] || row.software || '—'}
               </Tag>
+            </Td>
+
+            {/* Registered Users */}
+            <Td align="center">
+              <Tooltip title="Click to view users">
+                <button
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-medium transition-colors"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setUsersModalCompany(row);
+                  }}
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                  </svg>
+                  <span>{row.users_count || row.usersCount || 0}</span>
+                </button>
+              </Tooltip>
             </Td>
 
             {/* Status */}
@@ -279,6 +300,15 @@ const CrmListing = () => {
           refresh={fetchCompanies}
           preSelectedSchoolId={subCompany._id || subCompany.id}
           preSelectedCompany={subCompany}
+        />
+      )}
+
+      {usersModalCompany && (
+        <UsersListModal
+          open={!!usersModalCompany}
+          onClose={() => setUsersModalCompany(null)}
+          companyId={usersModalCompany._id || usersModalCompany.id}
+          companyName={usersModalCompany.name}
         />
       )}
     </div>

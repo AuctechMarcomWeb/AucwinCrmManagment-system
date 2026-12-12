@@ -8,7 +8,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import {
   LayoutDashboard, Building2, UserPlus, Layers, Gift, History,
   BarChart2, HelpCircle, MessageSquare, Bell, ChevronDown,
-  LogOut, Menu, X, Settings, ChevronRight,
+  LogOut, Menu,Mail, X, Settings, ChevronRight,
 } from 'lucide-react'
 import clsx from 'clsx'
 import { getRequest } from '../Helpers'
@@ -19,33 +19,41 @@ import { COOKIE_NAME } from '../Helpers'
 
 /* ── NAV CONFIG ─────────────────────────────────────────────── */
 const NAV_MAIN = [
-  { key: 'dashboard',    label: 'Admin Dashboard',     to: '/dashboard',              icon: LayoutDashboard, color: '#4F46E5', bg: '#E0E7FF' },
-  { key: 'crm',         label: 'CRM Management',       to: '/app-management/listing', icon: Building2,       color: '#0F766E', bg: '#CCFBF1' },
-  { key: 'leads',       label: 'Leads & Registrations',to: '/leads-registrations',    icon: UserPlus,        color: '#DB2777', bg: '#FCE7F3' },
-  { key: 'plans',       label: 'Subscription Plans',   to: '/subscription-plans',     icon: Layers,          color: '#7C3AED', bg: '#EDE9FE' },
-  { key: 'trial',       label: 'Free Trial Packages',  to: '/free-trial',             icon: Gift,            color: '#D97706', bg: '#FEF3C7' },
-  { key: 'history',     label: 'Subscription History', to: '/subscription-history',   icon: History,         color: '#EA580C', bg: '#FFEDD5' },
+  { key: 'dashboard', label: 'Admin Dashboard', to: '/dashboard', icon: LayoutDashboard, color: '#4F46E5', bg: '#E0E7FF' },
+  { key: 'crm', label: 'CRM Management', to: '/app-management/listing', icon: Building2, color: '#0F766E', bg: '#CCFBF1' },
+  { key: 'leads', label: 'Leads & Registrations', to: '/leads-registrations', icon: UserPlus, color: '#DB2777', bg: '#FCE7F3' },
+  { key: 'plans', label: 'Subscription Plans', to: '/subscription-plans', icon: Layers, color: '#7C3AED', bg: '#EDE9FE' },
+  { key: 'trial', label: 'Free Trial Packages', to: '/free-trial', icon: Gift, color: '#D97706', bg: '#FEF3C7' },
+  { key: 'history', label: 'Subscription History', to: '/subscription-history', icon: History, color: '#EA580C', bg: '#FFEDD5' },
+  {
+    key: 'email-registry',
+    label: 'Email Registry',
+    to: '/app-management/email-registry',
+    icon: Mail,
+    color: '#EAB308',
+    bg: '#FEF9C3',
+  },
 ]
 
 const NAV_REPORTS = [
-  { key: 'billing',     label: 'Billing Report',       to: '/reports/billing',            icon: BarChart2, color: '#0284C7', bg: '#E0F2FE' },
-  { key: 'crm-report',  label: 'CRM-wise Report',      to: '/reports/crm',                icon: BarChart2, color: '#0284C7', bg: '#E0F2FE' },
-  { key: 'overdue',     label: 'Overdue Payments',     to: '/reports/overdue',            icon: BarChart2, color: '#DC2626', bg: '#FEE2E2' },
-  { key: 'collection',  label: 'Collection Summary',   to: '/reports/collection-summary', icon: BarChart2, color: '#16A34A', bg: '#DCFCE7' },
-  { key: 'plan-dist',   label: 'Plan Distribution',    to: '/reports/plan-distribution',  icon: BarChart2, color: '#7C3AED', bg: '#EDE9FE' },
+  { key: 'billing', label: 'Billing Report', to: '/reports/billing', icon: BarChart2, color: '#0284C7', bg: '#E0F2FE' },
+  { key: 'crm-report', label: 'CRM-wise Report', to: '/reports/crm', icon: BarChart2, color: '#0284C7', bg: '#E0F2FE' },
+  { key: 'overdue', label: 'Overdue Payments', to: '/reports/overdue', icon: BarChart2, color: '#DC2626', bg: '#FEE2E2' },
+  { key: 'collection', label: 'Collection Summary', to: '/reports/collection-summary', icon: BarChart2, color: '#16A34A', bg: '#DCFCE7' },
+  { key: 'plan-dist', label: 'Plan Distribution', to: '/reports/plan-distribution', icon: BarChart2, color: '#7C3AED', bg: '#EDE9FE' },
 ]
 
 const NAV_SUPPORT = [
-  { key: 'support',     label: 'Help & Support',       to: '/help-support',    icon: HelpCircle,    color: '#0D9488', bg: '#CCFBF1' },
-  { key: 'faq',         label: 'FAQ',                  to: '/faq',             icon: HelpCircle,    color: '#6B7280', bg: '#F3F4F6' },
-  { key: 'inquiries',   label: 'Contact Inquiries',    to: '/contact-inquiries',icon: MessageSquare, color: '#7C3AED', bg: '#EDE9FE' },
-  { key: 'newsletter',  label: 'Newsletter',           to: '/newsletter',      icon: Bell,          color: '#D97706', bg: '#FEF3C7' },
+  { key: 'support', label: 'Help & Support', to: '/help-support', icon: HelpCircle, color: '#0D9488', bg: '#CCFBF1' },
+  { key: 'faq', label: 'FAQ', to: '/faq', icon: HelpCircle, color: '#6B7280', bg: '#F3F4F6' },
+  { key: 'inquiries', label: 'Contact Inquiries', to: '/contact-inquiries', icon: MessageSquare, color: '#7C3AED', bg: '#EDE9FE' },
+  { key: 'newsletter', label: 'Newsletter', to: '/newsletter', icon: Bell, color: '#D97706', bg: '#FEF3C7' },
 ]
 
 /* ── Avatar ─────────────────────────────────────────────────── */
 function Avatar({ name, size = 32 }) {
   const initials = (name ?? '?').split(' ').map(s => s[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
-  const palette = ['#0E7C86','#16304F','#6B4A9E','#2F7D4A','#B7791F','#2A4466']
+  const palette = ['#0E7C86', '#16304F', '#6B4A9E', '#2F7D4A', '#B7791F', '#2A4466']
   const bg = palette[[...(name ?? '')].reduce((a, c) => a + c.charCodeAt(0), 0) % palette.length]
   return (
     <div className="flex shrink-0 items-center justify-center rounded-full font-bold text-white"
@@ -130,8 +138,8 @@ function ReportsNav({ onClick }) {
 
 /* ── Main Layout ─────────────────────────────────────────────── */
 export default function DefaultLayout() {
-  const navigate   = useNavigate()
-  const location   = useLocation()
+  const navigate = useNavigate()
+  const location = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
   const { user, setUser } = useContext(AppContext)
   const { setRole } = useRoles()

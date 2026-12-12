@@ -22,6 +22,8 @@ const Page500 = React.lazy(() => import('./views/pages/page500/Page500'))
 const Dashboard           = React.lazy(() => import('./views/dashboard/Dashboard'))
 const CrmListing          = React.lazy(() => import('./views/Features/CrmManagement/CrmListing'))
 const CrmDetails          = React.lazy(() => import('./views/Features/CrmManagement/CrmDetails/CrmDetails'))
+const UsersRegistry       = React.lazy(() => import('./views/Features/CrmManagement/UsersRegistry'))
+const EmailRegistry       = React.lazy(() => import('./views/Features/CrmManagement/EmailRegistry'))
 const LeadsListing        = React.lazy(() => import('./views/Features/Leads/LeadsListing'))
 const SubscriptionPlan    = React.lazy(() => import('./views/Features/SubscriptionPlan/SubscriptionPlan'))
 const FreeTrialPackages   = React.lazy(() => import('./views/Features/FreeTrialPackages/FreeTrialPackages'))
@@ -86,6 +88,8 @@ const App = () => (
 
                 <Route path="app-management/listing"     element={<ProtectedRoute><CrmListing /></ProtectedRoute>} />
                 <Route path="app-management/details/:id" element={<ProtectedRoute><CrmDetails /></ProtectedRoute>} />
+                <Route path="app-management/users-registry" element={<ProtectedRoute><UsersRegistry /></ProtectedRoute>} />
+                <Route path="app-management/email-registry" element={<ProtectedRoute><EmailRegistry /></ProtectedRoute>} />
 
                 <Route path="leads-registrations" element={<ProtectedRoute><LeadsListing /></ProtectedRoute>} />
                 <Route path="leads"               element={<ProtectedRoute><LeadsListing /></ProtectedRoute>} />

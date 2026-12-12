@@ -11,6 +11,8 @@ import {
   Gift,
   History,
   Building2,
+  Users,
+  Mail,
 } from 'lucide-react'
 
 const iconStyle = { fontSize: '20px' }
@@ -28,6 +30,18 @@ const useNav = () => [
     name: 'CRM Management',
     to: '/app-management/listing',
     icon: <Building2 className={`me-3 ${yellow}`} style={iconStyle} />,
+  },
+  {
+    component: CNavItem,
+    name: 'Email Registry',
+    to: '/app-management/email-registry',
+    icon: <Mail className={`me-3 ${yellow}`} style={iconStyle} />,
+  },
+  {
+    component: CNavItem,
+    name: 'Users Registry',
+    to: '/app-management/users-registry',
+    icon: <Users className={`me-3 ${yellow}`} style={iconStyle} />,
   },
   {
     component: CNavItem,

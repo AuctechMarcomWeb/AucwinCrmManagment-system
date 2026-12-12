@@ -42,6 +42,7 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
   const isEdit  = !!editData
   const fileRef = useRef(null)
   const subdomainTimer = useRef(null)
+  const emailTimer = useRef(null)
 
   const [form, setForm] = useState({ ...EMPTY_FORM })
   const [logoPreview, setLogoPreview] = useState(null)
@@ -49,6 +50,8 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
   const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [subdomainStatus, setSubdomainStatus] = useState('idle')
+  const [emailStatus, setEmailStatus] = useState('idle')
+  const [emailStatusMessage, setEmailStatusMessage] = useState('')
 
   /* ── Prefill edit / reset new ── */
   useEffect(() => {
@@ -81,6 +84,41 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
     setForm(p => ({ ...p, [k]: v }))
     setErrors(p => ({ ...p, [k]: undefined }))
   }
+
+  /* ── Email availability check ── */
+  const checkEmailAvailability = useCallback((value) => {
+    clearTimeout(emailTimer.current)
+    if (!value || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      setEmailStatus('idle')
+      setEmailStatusMessage('')
+      return
+    }
+    setEmailStatus('checking')
+    setEmailStatusMessage('')
+    emailTimer.current = setTimeout(async () => {
+      try {
+        const res = await postRequest({ url: 'platform/check-email', cred: { email: value } })
+        const available = res?.data?.data?.available
+        if (available) {
+          setEmailStatus('available')
+          setEmailStatusMessage('Email is available')
+        } else {
+          const registeredTo = res?.data?.data?.registered_to?.company || 'another company'
+          setEmailStatus('taken')
+          setEmailStatusMessage(`Already registered to ${registeredTo}`)
+        }
+      } catch (err) {
+        const msg = err?.response?.data?.message || ''
+        if (msg.toLowerCase().includes('already registered')) {
+          setEmailStatus('taken')
+          setEmailStatusMessage(msg)
+        } else {
+          setEmailStatus('idle')
+          setEmailStatusMessage('')
+        }
+      }
+    }, 600)
+  }, [])
 
   /* ── Subdomain availability check ── */
   const checkSubdomain = useCallback((value) => {
@@ -129,10 +167,13 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
       else if (subdomainStatus === 'taken') e.subdomain = 'This subdomain is already taken'
       if (!form.email.trim()) e.email = 'Admin email is required'
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Enter a valid email'
+      else if (emailStatus === 'taken') e.email = emailStatusMessage || 'This email is already registered'
       if (!form.password.trim()) e.password = 'Admin password is required'
       else if (form.password.length < 8) e.password = 'Minimum 8 characters'
     } else {
-      if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Enter a valid email'
+      // Edit mode validations
+      if (form.email && form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Enter a valid email'
+      if (form.website && form.website.trim() && !/^https?:\/\/.+/.test(form.website)) e.website = 'Enter a valid URL (http:// or https://)'
     }
     if (!form.software) e.software = 'Software type is required'
     return e
@@ -146,9 +187,15 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
     try {
       if (isEdit) {
         const payload = {}
-        if (form.company_name.trim()) payload.name      = form.company_name.trim()
+        if (form.company_name.trim()) payload.name = form.company_name.trim()
         if (typeof form.isActive === 'boolean') payload.is_active = form.isActive
         if (form.logo) payload.logo = form.logo
+        if (form.email.trim()) payload.email = form.email.trim()
+        if (form.full_name.trim()) payload.full_name = form.full_name.trim()
+        if (form.phone.trim()) payload.phone = form.phone.trim()
+        if (form.address.trim()) payload.address = form.address.trim()
+        if (form.website.trim()) payload.website = form.website.trim()
+        // Note: db_uri and subdomain are intentionally excluded from edit mode for security
         await patchRequest({ url: `platform/companies/${editData._id || editData.id}`, cred: payload })
         toast.success('Company updated successfully')
       } else {
@@ -160,6 +207,9 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
           password:     form.password,
         }
         if (form.full_name.trim())  payload.full_name = form.full_name.trim()
+        if (form.phone.trim())      payload.phone     = form.phone.trim()
+        if (form.address.trim())    payload.address   = form.address.trim()
+        if (form.website.trim())    payload.website   = form.website.trim()
         if (form.logo)              payload.logo      = form.logo
         if (form.useCustomDb && form.db_uri.trim()) payload.db_uri = form.db_uri.trim()
         await postRequest({ url: 'platform/companies', cred: payload })
@@ -287,22 +337,7 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
           {errors.software && <p className="text-xs text-red-500 mt-1">{errors.software}</p>}
         </div>
 
-        {/* ── Database URI (Edit Mode - Editable) ── */}
-        {isEdit && (
-          <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1">
-              Database URI <span className="text-gray-400 font-normal">(optional)</span>
-            </label>
-            <input
-              value={form.db_uri}
-              onChange={(e) => set('db_uri', e.target.value)}
-              placeholder="mongodb+srv://..."
-              className="w-full h-9 px-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0c3b73] focus:border-[#0c3b73] font-mono"
-            />
-          </div>
-        )}
-
-        {/* ── Database URI (view only in edit mode) ── */}
+        {/* ── Database URI (Read Only in Edit Mode) ── */}
         {isEdit && form.db_uri && (
           <div className="border border-blue-100 rounded-xl p-3 bg-blue-50">
             <div className="flex items-center gap-2 mb-2">
@@ -359,13 +394,37 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1">Admin Email <span className="text-red-500">*</span></label>
-                <input
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => set('email', e.target.value)}
-                  placeholder="admin@company.com"
-                  className="w-full h-9 px-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-[#0c3b73]"
-                />
+                <div className="relative">
+                  <input
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => {
+                      const v = e.target.value
+                      set('email', v)
+                      checkEmailAvailability(v)
+                    }}
+                    placeholder="admin@company.com"
+                    className="w-full h-9 px-3 pr-8 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-[#0c3b73]"
+                  />
+                  {emailStatus === 'checking' && (
+                    <Loader2 size={14} className="absolute right-2.5 top-2.5 animate-spin text-blue-500" />
+                  )}
+                  {emailStatus === 'available' && (
+                    <CheckCircle2 size={14} className="absolute right-2.5 top-2.5 text-green-600" />
+                  )}
+                  {emailStatus === 'taken' && (
+                    <XCircle size={14} className="absolute right-2.5 top-2.5 text-red-500" />
+                  )}
+                </div>
+                {emailStatus !== 'idle' && emailStatusMessage && (
+                  <p className={`text-xs mt-1 flex items-center gap-1 ${
+                    emailStatus === 'available' ? 'text-green-600' : 
+                    emailStatus === 'taken' ? 'text-red-500' : 
+                    'text-blue-500'
+                  }`}>
+                    {emailStatusMessage}
+                  </p>
+                )}
                 {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
               </div>
             </div>
@@ -380,6 +439,96 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
                 className="w-full h-9 px-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-[#0c3b73]"
               />
               {errors.password && <p className="text-xs text-red-500 mt-1">{errors.password}</p>}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1">Phone</label>
+                <input
+                  value={form.phone}
+                  onChange={(e) => set('phone', e.target.value)}
+                  placeholder="Phone number"
+                  className="w-full h-9 px-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-[#0c3b73]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1">Website</label>
+                <input
+                  value={form.website}
+                  onChange={(e) => set('website', e.target.value)}
+                  placeholder="https://example.com"
+                  className="w-full h-9 px-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-[#0c3b73]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">Address</label>
+              <input
+                value={form.address}
+                onChange={(e) => set('address', e.target.value)}
+                placeholder="Company address"
+                className="w-full h-9 px-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-[#0c3b73]"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* ── Admin Details (edit mode) ── */}
+        {isEdit && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1">Admin Name</label>
+                <input
+                  value={form.full_name}
+                  onChange={(e) => set('full_name', e.target.value)}
+                  placeholder="Full name"
+                  className="w-full h-9 px-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0c3b73]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1">Admin Email</label>
+                <input
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => set('email', e.target.value)}
+                  placeholder="admin@company.com"
+                  className="w-full h-9 px-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0c3b73]"
+                />
+                {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1">Phone</label>
+                <input
+                  value={form.phone}
+                  onChange={(e) => set('phone', e.target.value)}
+                  placeholder="Phone number"
+                  className="w-full h-9 px-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0c3b73]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-600 mb-1">Website</label>
+                <input
+                  value={form.website}
+                  onChange={(e) => set('website', e.target.value)}
+                  placeholder="https://example.com"
+                  className="w-full h-9 px-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0c3b73]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">Address</label>
+              <input
+                value={form.address}
+                onChange={(e) => set('address', e.target.value)}
+                placeholder="Company address"
+                className="w-full h-9 px-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0c3b73]"
+              />
             </div>
           </div>
         )}
