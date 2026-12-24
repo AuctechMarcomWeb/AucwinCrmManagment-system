@@ -36,6 +36,7 @@ export default defineConfig(() => {
       strictPort: true,
       host: true,
       open: true,
+      allowedHosts: ['admin.aucwin.ca', 'localhost', '.aucwin.ca'],
       proxy: {
         '/api': {
           target: 'http://localhost:5000',
@@ -43,6 +44,11 @@ export default defineConfig(() => {
           secure: false,
         },
       },
+    },
+    preview: {
+      port: 5181,
+      host: true,
+      allowedHosts: ['admin.aucwin.ca', 'localhost', '.aucwin.ca'],
     },
   }
 })
