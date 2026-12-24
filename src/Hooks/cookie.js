@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import React, { useCallback } from 'react'
 import Cookies from 'js-cookie'
 
 export default function useCookie() {
