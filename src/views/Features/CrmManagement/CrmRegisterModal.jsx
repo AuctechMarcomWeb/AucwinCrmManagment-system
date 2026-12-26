@@ -218,7 +218,7 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
   const checkSubdomain = useCallback(
     (value) => {
       clearTimeout(subdomainTimer.current);
-      if (!value || value.length < 3) {
+      if (!value || value.length < 5) {
         setSubdomainStatus("idle");
         return;
       }
@@ -291,6 +291,8 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
     if (!form.company_name.trim()) e.company_name = "Company name is required";
     if (!isEdit) {
       if (!form.subdomain.trim()) e.subdomain = "Subdomain is required";
+      else if (form.subdomain.length < 5) 
+        e.subdomain = "Subdomain must be at least 5 characters";
       else if (!/^[a-z0-9-]+$/.test(form.subdomain))
         e.subdomain = "Only lowercase letters, numbers & hyphens";
       else if (subdomainStatus === "taken")
@@ -512,10 +514,13 @@ const AppRegisterModal = ({ open, onClose, editData, refresh }) => {
               set("subdomain", v);
               checkSubdomain(v);
             }}
-            placeholder="e.g. acme-corp"
+            placeholder="e.g. amaze"
             className={`w-full h-9 px-3 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0c3b73] focus:border-[#0c3b73] font-mono ${isEdit ? "bg-gray-50 cursor-not-allowed opacity-70" : ""}`}
           />
           {!isEdit && <SubdomainBadge status={subdomainStatus} />}
+          {!isEdit && form.subdomain && form.subdomain.length > 0 && form.subdomain.length < 5 && (
+            <p className="text-xs text-red-500 mt-1">Minimum 5 characters required</p>
+          )}
           {errors.subdomain && (
             <p className="text-xs text-red-500 mt-1">{errors.subdomain}</p>
           )}
